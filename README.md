@@ -2,6 +2,8 @@
 
 用 TypeScript + Vite 从零手写的 Commodore 64 模拟器，组织为 pnpm workspace。
 
+> 在线体验：<https://gausszhou.github.io/game-emulator-c64-js/>
+
 > M0–M4 已完成：能启动到 BASIC `READY.`，键盘可输入，VIC-II 支持文本/位图/精灵，SID 可出声。进度见 [ROADMAP.md](./ROADMAP.md)。
 
 ## 包结构
