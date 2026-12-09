@@ -97,6 +97,18 @@ export class Bus {
     this.ram[addr] = byte;
   }
 
+  /**
+   * VIC-II 的 14 位地址空间。bank 由 CIA2 端口 A 的低两位取反决定；
+   * 偏移 $1000-$1FFF 在 VIC 眼里是字符 ROM。
+   */
+  readVic(bank: number, offset: number): number {
+    const within = offset & 0x3fff;
+    if ((within & 0x3000) === 0x1000) {
+      return this.roms.chargen[within & 0x0fff]!;
+    }
+    return this.ram[(bank * 0x4000 + within) & 0xffff]!;
+  }
+
   /** 调试用：跳过 I/O 副作用直接看 RAM。 */
   peekRam(address: number): number {
     return this.ram[address & 0xffff]!;

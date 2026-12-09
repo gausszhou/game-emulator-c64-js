@@ -2,7 +2,7 @@
 
 用 TypeScript + Vite 从零手写的 Commodore 64 模拟器，组织为 pnpm workspace。
 
-> M0 工程骨架已完成：workspace、核心模块骨架、宿主页面与 CI 均可运行。进度见 [ROADMAP.md](./ROADMAP.md)。
+> M0 工程骨架与 M1 冷启动已完成：浏览器与 Node 里都能启动到 BASIC `READY.`。进度见 [ROADMAP.md](./ROADMAP.md)。
 
 ## 包结构
 
@@ -30,6 +30,23 @@ pnpm typecheck  # 两个包的类型检查
 pnpm test       # 单元与集成测试（Vitest）
 pnpm build      # core 类型产物 + web 静态站点
 ```
+
+## 测试夹具
+
+CPU 一致性测试用 Klaus Dormann 的 6502 functional test，不进仓库：
+
+```bash
+pnpm fetch:klaus   # 下载到 .tmp/6502_functional_test.bin（已 gitignore）
+```
+
+官方固件对照测试（可选）：用 cc65 构建 [mist64/c64rom](https://github.com/mist64/c64rom)：
+
+```bash
+git clone --depth 1 https://github.com/mist64/c64rom .tmp/c64rom
+make -C .tmp/c64rom        # 需要 cc65 工具链
+```
+
+测试会自动检测 `.tmp/c64rom/{basic,kernal}.bin`，缺失时跳过官方 ROM 用例。
 
 ## 参考
 

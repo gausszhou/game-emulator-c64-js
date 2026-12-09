@@ -23,6 +23,7 @@ const input = new Input(window);
 let c64: C64 | null = null;
 let paused = false;
 let lastTime = 0;
+let accumulator = 0;
 
 function setStatus(text: string): void {
   statusEl.textContent = text;
@@ -36,21 +37,27 @@ function boot(roms: RomSet, note: string): void {
 
 function loop(now: number): void {
   if (lastTime === 0) lastTime = now;
-  let delta = Math.min(now - lastTime, 250);
+  const delta = Math.min(now - lastTime, 250);
   lastTime = now;
+  accumulator += delta;
 
   if (input.consumePress("Space")) {
     paused = !paused;
+    accumulator = 0;
     setStatus(paused ? "已暂停（Space 继续）" : "运行中");
   }
 
   // 固定步长：PAL 50.125Hz，与显示刷新率解耦；落后时最多补 4 帧
   if (c64 && !paused) {
     let budget = 4;
-    while (delta >= FRAME_MS && budget > 0) {
+    while (accumulator >= FRAME_MS && budget > 0) {
       screen.render(c64.runFrame());
-      delta -= FRAME_MS;
+      accumulator -= FRAME_MS;
       budget -= 1;
+    }
+    if (accumulator > FRAME_MS * 4) accumulator = 0;
+    if (c64.frames % 25 === 0) {
+      setStatus(`运行中 · 第 ${c64.frames} 帧`);
     }
   }
 

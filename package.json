@@ -13,7 +13,8 @@
     "preview": "pnpm --filter @gausszhou/c64-web preview",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "fetch:klaus": "node scripts/fetch-klaus.mjs"
   },
   "devDependencies": {
     "typescript": "catalog:",

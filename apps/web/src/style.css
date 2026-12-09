@@ -53,7 +53,9 @@ body {
 }
 
 #screen {
-  width: 100%;
+  max-width: 100%;
+  max-height: calc(100vh - 200px);
+  width: auto;
   height: auto;
   image-rendering: pixelated;
 }

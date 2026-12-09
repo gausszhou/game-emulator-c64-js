@@ -37,19 +37,23 @@
 
 ---
 
-## M1 启动到 READY.（P0）
+## M1 启动到 READY.（P0，已完成）
 
 目标：加载 ROM 集，冷启动进入 BASIC 提示符。
 
-- [ ] 6510 完整官方指令集 + 周期表；`RESET` 取复位向量
-- [ ] 内存分页：`$01` 的 LORAM/HIRAM/CHAREN 八种组合，RAM 垫在 ROM/IO 之下
-- [ ] KERNAL/BASIC/CHARGEN 装载与校验（默认 Open ROMs，可被拖入的官方 ROM 覆盖）
-- [ ] CIA1：Timer A 中断、键盘矩阵扫描
-- [ ] VIC-II：40×25 文本模式、字符点阵、边框与背景色
-- [ ] IRQ 链：CIA1 → KERNAL 默认处理程序
-- [ ] headless 集成测试：Node 中跑约 200 帧后，屏幕文本缓冲出现 `READY.`
+- [x] 6510 完整官方指令集 + 周期表；`RESET` 取复位向量
+- [x] 内存分页：`$01` 的 LORAM/HIRAM/CHAREN 八种组合，RAM 垫在 ROM/IO 之下
+- [x] KERNAL/BASIC/CHARGEN 装载与校验（默认 Open ROMs，可被拖入的官方 ROM 覆盖）
+- [x] CIA1：Timer A 中断、键盘矩阵扫描（矩阵设备已就绪，键位映射在 M2）
+- [x] VIC-II：40×25 文本模式、字符点阵、边框与背景色
+- [x] IRQ 链：CIA1 → KERNAL 默认处理程序（jiffy 时钟与光标闪烁均正常）
+- [x] headless 集成测试：Node 中跑 400 帧后，屏幕文本缓冲出现 `READY.`
 
-**验收**：浏览器与 headless 测试都能看到 `READY.` 与光标。
+**验收**：✅ 浏览器与 headless 均进入 `READY.`；Klaus 6502 全量功能测试通过；
+Open ROMs 与官方 KERNAL/BASIC（`.tmp` 夹具）两条路径都验证过，官方 ROM 下光标闪烁正常。
+
+> 实现说明：C64 的 jiffy 时钟按 $A2/$A1/$A0 从低到高存放，测试里读反了会得到诡异的数值。
+> CIA1 Timer A 在 Open ROMs 下按 60Hz 装载，因此 PAL 每帧会看到约 1.19 次中断，属预期。
 
 ---
 
@@ -133,7 +137,7 @@
 | 里程碑 | 内容 | 状态 |
 |---|---|---|
 | M0 | 工程骨架 | ✅ |
-| M1 | 启动到 READY. | ⬜ |
+| M1 | 启动到 READY. | ✅ |
 | M2 | 文本与键盘 | ⬜ |
 | M3 | 图形与精灵 | ⬜ |
 | M4 | SID 音频 | ⬜ |
