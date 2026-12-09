@@ -3,6 +3,7 @@ import { C64, PAL, type RomSet } from "@gausszhou/c64";
 import { Input } from "./input";
 import { loadDefaultRoms, parseDroppedFiles } from "./roms";
 import { Screen } from "./screen";
+import { VirtualKeyboard } from "./virtual-keyboard";
 
 const FRAME_MS = 1000 / PAL.frameHz;
 
@@ -16,9 +17,10 @@ const canvas = requireElement<HTMLCanvasElement>("#screen");
 const statusEl = requireElement<HTMLElement>("#status");
 const overlay = requireElement<HTMLElement>("#drop-overlay");
 const romInput = requireElement<HTMLInputElement>("#rom-input");
+const vkToggle = requireElement<HTMLButtonElement>("#vk-toggle");
+const vkPanel = requireElement<HTMLElement>("#virtual-keyboard");
 
 const screen = new Screen(canvas);
-const input = new Input(window);
 
 let c64: C64 | null = null;
 let paused = false;
@@ -29,9 +31,27 @@ function setStatus(text: string): void {
   statusEl.textContent = text;
 }
 
+function togglePause(): void {
+  paused = !paused;
+  accumulator = 0;
+  setStatus(paused ? "已暂停（Esc 继续）" : "运行中");
+}
+
+const handleMatrix: (row: number, column: number, pressed: boolean) => void = (
+  row,
+  column,
+  pressed,
+) => {
+  c64?.keyboard.setKey(row, column, pressed);
+};
+
+new Input(window, handleMatrix, togglePause);
+new VirtualKeyboard(vkPanel, handleMatrix);
+
 function boot(roms: RomSet, note: string): void {
   c64 = new C64(roms);
   paused = false;
+  accumulator = 0;
   setStatus(note);
 }
 
@@ -41,13 +61,6 @@ function loop(now: number): void {
   lastTime = now;
   accumulator += delta;
 
-  if (input.consumePress("Space")) {
-    paused = !paused;
-    accumulator = 0;
-    setStatus(paused ? "已暂停（Space 继续）" : "运行中");
-  }
-
-  // 固定步长：PAL 50.125Hz，与显示刷新率解耦；落后时最多补 4 帧
   if (c64 && !paused) {
     let budget = 4;
     while (accumulator >= FRAME_MS && budget > 0) {
@@ -56,9 +69,6 @@ function loop(now: number): void {
       budget -= 1;
     }
     if (accumulator > FRAME_MS * 4) accumulator = 0;
-    if (c64.frames % 25 === 0) {
-      setStatus(`运行中 · 第 ${c64.frames} 帧`);
-    }
   }
 
   requestAnimationFrame(loop);
@@ -103,6 +113,15 @@ romInput.addEventListener("change", () => {
   void handleFiles(Array.from(romInput.files ?? []));
   romInput.value = "";
 });
+
+vkToggle.addEventListener("click", () => {
+  vkPanel.hidden = !vkPanel.hidden;
+  if (!vkPanel.hidden) setStatus("虚拟键盘已展开");
+});
+
+if (window.matchMedia("(pointer: coarse)").matches) {
+  vkPanel.hidden = false;
+}
 
 requestAnimationFrame(loop);
 

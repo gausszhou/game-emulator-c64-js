@@ -94,3 +94,63 @@ body {
 .drop-overlay.active {
   display: flex;
 }
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button.button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+}
+
+.virtual-keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #2e2a3d;
+  border-radius: 6px;
+  background: #0d0b14;
+}
+
+.virtual-keyboard[hidden] {
+  display: none;
+}
+
+.vk-row {
+  display: flex;
+  gap: 4px;
+}
+
+.vk-key {
+  flex: 1;
+  min-width: 32px;
+  padding: 8px 4px;
+  font: inherit;
+  font-size: 13px;
+  color: #d9d4e7;
+  background: #1c1828;
+  border: 1px solid #3b3552;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.vk-key:active {
+  background: #6c5eb5;
+  border-color: #6c5eb5;
+  color: #fff;
+}
+
+.vk-wide {
+  flex: 2;
+}
+
+.vk-space {
+  flex: 5;
+}

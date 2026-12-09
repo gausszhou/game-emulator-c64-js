@@ -142,8 +142,9 @@ export class VICII {
     for (let col = 0; col < columns; col++) {
       const cell = screenBase + row * 40 + col;
       const character = this.readMemory(cell);
+      const reverse = (character & 0x80) !== 0;
       const color = this.colorRam[cell & 0x3ff]! & 0x0f;
-      const glyph = this.readMemory(charBase + character * 8 + pixelRow);
+      const glyph = this.readMemory(charBase + (character & 0x7f) * 8 + pixelRow);
       const left = contentLeft + col * 8;
 
       // M1 只实现标准文本模式；多色文本在 M3 补
@@ -154,9 +155,8 @@ export class VICII {
 
       this.fillSpan(y, left, 8, background);
       for (let bit = 0; bit < 8; bit++) {
-        if ((glyph & (0x80 >> bit)) !== 0) {
-          this.setPixel(y, left + bit, color);
-        }
+        const on = (glyph & (0x80 >> bit)) !== 0;
+        if (on !== reverse) this.setPixel(y, left + bit, color);
       }
     }
   }

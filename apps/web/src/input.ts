@@ -1,33 +1,81 @@
+import {
+  DELETE,
+  LSHIFT,
+  RETURN,
+  SPACE,
+  keysForChar,
+  type MatrixKey,
+} from "@gausszhou/c64";
+
+export interface MatrixHandler {
+  (row: number, column: number, pressed: boolean): void;
+}
+
+/** 非字符键的矩阵位置。 */
+const SPECIAL_KEYS: Record<string, MatrixKey[]> = {
+  Enter: [RETURN],
+  NumpadEnter: [RETURN],
+  Backspace: [DELETE],
+  Space: [SPACE],
+  ArrowRight: [{ row: 0, column: 2 }],
+  ArrowLeft: [LSHIFT, { row: 0, column: 2 }],
+  ArrowDown: [{ row: 0, column: 7 }],
+  ArrowUp: [LSHIFT, { row: 0, column: 7 }],
+};
+
+/** 把浏览器按键解析成 C64 矩阵键（可能带 Shift）。 */
+export function keysForEvent(event: KeyboardEvent): MatrixKey[] | null {
+  if (event.key.length === 1) return keysForChar(event.key);
+  return SPECIAL_KEYS[event.code] ?? null;
+}
+
 /**
- * 键盘输入占位。M0 只维护物理按键集合；M2 会把它映射到 C64 的
- * 8×8 键盘矩阵（经 CIA1 扫描），摇杆映射到 CIA1 的 PA0-PA4。
+ * 物理键盘 → C64 矩阵。
+ *
+ * 字母按无 Shift 处理（C64 默认字符集里就是大写），符号按字符本身
+ * 决定是否附带 Shift；因此按住 Shift 打 `2` 与直接打 `"` 等价。
  */
 export class Input {
-  private readonly pressed = new Set<string>();
-  private readonly justPressed = new Set<string>();
+  private readonly active = new Map<string, MatrixKey[]>();
+  private readonly handler: MatrixHandler;
+  private readonly onPause: () => void;
 
-  constructor(target: Window = window) {
-    const swallow = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"];
+  constructor(target: Window, handler: MatrixHandler, onPause: () => void) {
+    this.handler = handler;
+    this.onPause = onPause;
 
     target.addEventListener("keydown", (event) => {
-      if (!this.pressed.has(event.code)) this.justPressed.add(event.code);
-      this.pressed.add(event.code);
-      if (swallow.includes(event.code)) event.preventDefault();
+      if (event.code === "Escape") {
+        event.preventDefault();
+        this.onPause();
+        return;
+      }
+
+      const keys = keysForEvent(event);
+      if (!keys) return;
+      event.preventDefault();
+
+      // 长按产生的重复 keydown 不重复按矩阵
+      if (this.active.has(event.code)) return;
+      this.active.set(event.code, keys);
+      for (const key of keys) this.handler(key.row, key.column, true);
     });
 
     target.addEventListener("keyup", (event) => {
-      this.pressed.delete(event.code);
+      const keys = this.active.get(event.code);
+      if (!keys) return;
+      this.active.delete(event.code);
+      for (const key of [...keys].reverse()) this.handler(key.row, key.column, false);
     });
+
+    // 失焦时释放所有按键，避免"卡键"
+    target.addEventListener("blur", () => this.releaseAll());
   }
 
-  isDown(code: string): boolean {
-    return this.pressed.has(code);
-  }
-
-  /** 读取并清除一次性按下事件。 */
-  consumePress(code: string): boolean {
-    if (!this.justPressed.has(code)) return false;
-    this.justPressed.delete(code);
-    return true;
+  releaseAll(): void {
+    for (const keys of this.active.values()) {
+      for (const key of [...keys].reverse()) this.handler(key.row, key.column, false);
+    }
+    this.active.clear();
   }
 }

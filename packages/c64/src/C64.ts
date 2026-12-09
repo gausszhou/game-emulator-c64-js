@@ -41,7 +41,7 @@ export class C64 {
       const bank = (~this.cia2.portAOutput) & 0x03;
       return this.bus.readVic(bank, offset);
     };
-    this.cia1.portBInput = () => this.keyboard.readRows(this.cia1.portAOutput);
+    this.cia1.portBInput = () => this.keyboard.readColumns(this.cia1.portAOutput);
 
     this.reset();
   }

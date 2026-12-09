@@ -18,14 +18,17 @@
       </main>
 
       <footer class="toolbar">
-        <label class="button">
-          加载 ROM
-          <input id="rom-input" type="file" multiple accept=".rom,.bin" hidden />
-        </label>
-        <span class="hint">
-          拖入 KERNAL / BASIC / CHARGEN 三个 ROM 可覆盖默认固件
-        </span>
+        <div class="controls">
+          <label class="button">
+            加载 ROM
+            <input id="rom-input" type="file" multiple accept=".rom,.bin" hidden />
+          </label>
+          <button id="vk-toggle" class="button" type="button">虚拟键盘</button>
+        </div>
+        <span class="hint">Esc 暂停 · 拖入 ROM 可覆盖默认固件</span>
       </footer>
+
+      <section id="virtual-keyboard" class="virtual-keyboard" hidden></section>
 
       <div id="drop-overlay" class="drop-overlay">松开以装载</div>
     </div>

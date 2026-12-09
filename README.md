@@ -2,7 +2,7 @@
 
 用 TypeScript + Vite 从零手写的 Commodore 64 模拟器，组织为 pnpm workspace。
 
-> M0 工程骨架与 M1 冷启动已完成：浏览器与 Node 里都能启动到 BASIC `READY.`。进度见 [ROADMAP.md](./ROADMAP.md)。
+> M0–M2 已完成：浏览器与 Node 里都能启动到 BASIC `READY.`，键盘与虚拟键盘可输入。进度见 [ROADMAP.md](./ROADMAP.md)。
 
 ## 包结构
 
@@ -30,6 +30,13 @@ pnpm typecheck  # 两个包的类型检查
 pnpm test       # 单元与集成测试（Vitest）
 pnpm build      # core 类型产物 + web 静态站点
 ```
+
+## 操作
+
+- 键盘直接打字；`Esc` 暂停/继续。
+- Shift 按字符自动附带：打 `"` 等同于 C64 的 `Shift+2`；字母一律按无 Shift 处理（默认字符集下就是大写）。
+- 工具栏「虚拟键盘」可展开屏幕键盘，触屏设备默认展开；物理键盘与虚拟键盘可混用。
+- 拖入 KERNAL / BASIC / CHARGEN 三个 ROM 可覆盖默认固件。
 
 ## 测试夹具
 

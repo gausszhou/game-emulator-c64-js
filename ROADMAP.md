@@ -44,7 +44,7 @@
 - [x] 6510 完整官方指令集 + 周期表；`RESET` 取复位向量
 - [x] 内存分页：`$01` 的 LORAM/HIRAM/CHAREN 八种组合，RAM 垫在 ROM/IO 之下
 - [x] KERNAL/BASIC/CHARGEN 装载与校验（默认 Open ROMs，可被拖入的官方 ROM 覆盖）
-- [x] CIA1：Timer A 中断、键盘矩阵扫描（矩阵设备已就绪，键位映射在 M2）
+- [x] CIA1：Timer A 中断、键盘矩阵扫描（键位映射见 M2）
 - [x] VIC-II：40×25 文本模式、字符点阵、边框与背景色
 - [x] IRQ 链：CIA1 → KERNAL 默认处理程序（jiffy 时钟与光标闪烁均正常）
 - [x] headless 集成测试：Node 中跑 400 帧后，屏幕文本缓冲出现 `READY.`
@@ -57,14 +57,18 @@ Open ROMs 与官方 KERNAL/BASIC（`.tmp` 夹具）两条路径都验证过，�
 
 ---
 
-## M2 文本与键盘（P0）
+## M2 文本与键盘（P0，已完成）
 
-- [ ] 键盘矩阵完整映射（物理键 → 行/列），修饰键 Shift / Ctrl / C=
-- [ ] KERNAL `SCNKEY` / 键盘缓冲走官方路径
-- [ ] VIC 文本模式细节：滚动、光标、颜色 RAM
-- [ ] 屏幕虚拟键盘（移动端与无键盘场景）
+- [x] 键盘矩阵完整映射（物理键 → 行/列），Shift 符号自动附带；Ctrl / C= 键位已映射，组合键语义留待后续
+- [x] KERNAL `SCNKEY` / 键盘缓冲走官方路径（去抖、重复、Shift 状态都由 KERNAL 处理）
+- [x] VIC 文本模式细节：屏幕码 bit7 反显（光标）、颜色 RAM、滚动（KERNAL 搬屏）
+- [x] 屏幕虚拟键盘（触屏默认展开，可与物理键盘混用）
 
-**验收**：拖入官方 ROM 时，输入 `PRINT "HELLO"` 回车输出 `HELLO`，`LIST` 正常；默认 Open ROMs 下只要求键盘矩阵回显与 KERNAL `CHRIN` 路径可用（见「风险与已知限制」）。
+**验收**：✅ 官方 ROM 下 headless 测试输入 `PRINT "HELLO"` 回车，屏幕出现命令回显与 `HELLO` 输出；
+浏览器里 Open ROMs 下 `LIST` 可回显（BASIC 解释执行仍受 Open ROMs 限制）。
+
+> 键位表来自 [C64 keyboard matrix layout](https://sta.c64.org/cbm64kbdlay.html)：端口 A 选行、端口 B 读列。
+> 光标不是 VIC 画的特效，而是 KERNAL 把屏幕码 bit7 置为反显——渲染器必须处理这一位。
 
 ---
 
@@ -138,7 +142,7 @@ Open ROMs 与官方 KERNAL/BASIC（`.tmp` 夹具）两条路径都验证过，�
 |---|---|---|
 | M0 | 工程骨架 | ✅ |
 | M1 | 启动到 READY. | ✅ |
-| M2 | 文本与键盘 | ⬜ |
+| M2 | 文本与键盘 | ✅ |
 | M3 | 图形与精灵 | ⬜ |
 | M4 | SID 音频 | ⬜ |
 | M5 | 装载（PRG/D64 陷阱） | ⬜ |

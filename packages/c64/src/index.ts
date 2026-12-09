@@ -7,6 +7,17 @@ export type { Instruction, Mode, Mnemonic } from "./cpu/opcodes";
 export { CIA6526 } from "./cia/CIA6526";
 export { Drive1541 } from "./drive/Drive1541";
 export { Keyboard } from "./device/Keyboard";
+export {
+  COMMODORE,
+  DELETE,
+  LSHIFT,
+  RETURN,
+  RSHIFT,
+  RUN_STOP,
+  SPACE,
+  keysForChar,
+} from "./device/keyboardLayout";
+export type { MatrixKey } from "./device/keyboardLayout";
 export { SID } from "./sid/SID";
 export { VIA6522 } from "./via/VIA6522";
 export { VICII } from "./vic/VICII";
