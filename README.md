@@ -1,0 +1,50 @@
+# game-emulator-c64-js
+
+用 TypeScript + Vite 从零手写的 Commodore 64 模拟器，组织为 pnpm workspace。
+
+> M0 工程骨架已完成：workspace、核心模块骨架、宿主页面与 CI 均可运行。进度见 [ROADMAP.md](./ROADMAP.md)。
+
+## 包结构
+
+| 包 | 路径 | 职责 |
+|---|---|---|
+| `@gausszhou/c64` | `packages/c64` | 模拟器核心：6510 / VIC-II / SID / CIA / VIA / 1541 / 总线与 ROM。**零 DOM 依赖**，可在 Node 中直接实例化 |
+| `@gausszhou/c64-web` | `apps/web` | 浏览器宿主：Canvas 渲染、键盘与虚拟键盘、拖放装载、帧循环 |
+
+依赖方向只能是 `apps/web → packages/c64`。core 的 tsconfig 不含 DOM lib，`document` / `window` / `AudioContext` 一旦出现在 `packages/c64` 里，类型检查会直接报错。
+
+## 固件 ROM
+
+C64 需要三块固件：KERNAL（`$E000-$FFFF`）、BASIC（`$A000-$BFFF`）、CHARGEN（`$D000-$DFFF`）。
+
+- **默认**：随包分发的 [MEGA65 Open ROMs](https://github.com/MEGA65/open-roms) 通用构建（LGPL-3.0，见 `apps/web/public/roms/NOTICE.md`）。
+- **覆盖**：页面支持拖拽/选择自备的官方 ROM（`basic.901226-01` / `kernal.901227-03` / `chargen.901225-01`），校验尺寸与哈希。
+- **测试**：只用 `mist64/c64rom` 构建的原版 ROM 做本地夹具，放在 `.tmp/`（gitignore），不随仓库分发。
+
+## 快速开始
+
+```bash
+pnpm install
+pnpm dev        # 开发服务器
+pnpm typecheck  # 两个包的类型检查
+pnpm test       # 单元与集成测试（Vitest）
+pnpm build      # core 类型产物 + web 静态站点
+```
+
+## 参考
+
+- <https://github.com/gausszhou/game-emulator-chip8-js>（工程形态与设备分层）
+- <https://github.com/gausszhou/game-emulator-nes-js>（workspace、测试与文档组织）
+- <https://www.c64-wiki.com/wiki/Memory_Map>
+- <https://vice-emu.sourceforge.io/>
+- <https://github.com/MEGA65/open-roms>
+
+## 文档
+
+- [路线图 ROADMAP](./ROADMAP.md)
+- [术语表 CONTEXT](./CONTEXT.md)
+- [架构决策 ADR](./docs/adr/)
+
+## License
+
+代码 [Apache-2.0](./LICENSE)；ROM 资产沿用其上游许可证（LGPL-3.0），见 `apps/web/public/roms/COPYING.LESSER`。

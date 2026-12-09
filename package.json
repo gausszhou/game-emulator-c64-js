@@ -1,0 +1,22 @@
+{
+  "name": "game-emulator-c64-js",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @gausszhou/c64-web dev",
+    "build": "pnpm -r build",
+    "preview": "pnpm --filter @gausszhou/c64-web preview",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,142 @@
+# ROADMAP 路线图
+
+从零手写 Commodore 64 模拟器（TypeScript + Vite，pnpm workspace）。每个阶段都以「能跑通某类程序」为验收标准，而不是只堆代码。
+
+- 图例：`[x]` 已完成 · `[ ]` 待办 · `[~]` 进行中
+- 优先级：P0 必须 · P1 重要 · P2 增强
+
+## 关键决策
+
+| 决策 | 结论 | 记录 |
+|---|---|---|
+| 时序精度 | 指令级 CPU + 行级 VIC-II（PAL 63×312），接口留逐周期升级位 | [ADR-0001](./docs/adr/0001-line-level-vic-timing.md) |
+| 固件来源 | 默认 MEGA65 Open ROMs（LGPL-3.0），官方 ROM 由用户拖拽/选择覆盖 | [ADR-0002](./docs/adr/0002-open-roms-first.md) |
+| 磁盘访问 | 真 1541（M6）+ KERNAL `LOAD` 陷阱兜底（M5），UI 可切换 | [ADR-0003](./docs/adr/0003-true-drive-with-trap-fallback.md) |
+| 工程形态 | pnpm workspace：`@gausszhou/c64`（无 DOM）+ `@gausszhou/c64-web` | 本文件 |
+| 许可证 | 代码 Apache-2.0；ROM 资产独立目录、附 LGPL-3.0 许可证与来源说明 | 本文件 |
+
+## 非目标（v1 明确不做）
+
+- cycle-exact VIC-II（边框 trick、sprite DMA 争用只做近似）
+- NTSC 保证（参数预留，验收以 PAL 为准）
+- 多 SID、MIDI、打印机、RS-232、磁带完整支持
+- 与 VICE 的逐周期一致性；目标是「经典游戏可玩、启动可靠」
+
+---
+
+## M0 工程骨架
+
+- [x] pnpm workspace：`packages/c64`、`apps/web`、`tsconfig.base.json`、`vitest.config.ts`
+- [x] core 的 tsconfig 不含 DOM lib（编译器守住边界）
+- [x] 模块骨架：`CPU6510`、`Bus`、`VICII`、`SID`、`CIA6526`、`VIA6522`、`Drive1541`、`ROM`
+- [x] 宿主骨架：Canvas、帧循环（固定步长）、键盘/拖放占位
+- [x] `CONTEXT.md`、`docs/Hardware.md`（内存映射与寄存器摘要）、`docs/Glossary.md`
+- [x] GitHub Actions：typecheck + test + build
+
+**验收**：`pnpm dev` 打开页面，模拟器空转到第一帧；`pnpm typecheck && pnpm test` 通过。
+
+---
+
+## M1 启动到 READY.（P0）
+
+目标：加载 ROM 集，冷启动进入 BASIC 提示符。
+
+- [ ] 6510 完整官方指令集 + 周期表；`RESET` 取复位向量
+- [ ] 内存分页：`$01` 的 LORAM/HIRAM/CHAREN 八种组合，RAM 垫在 ROM/IO 之下
+- [ ] KERNAL/BASIC/CHARGEN 装载与校验（默认 Open ROMs，可被拖入的官方 ROM 覆盖）
+- [ ] CIA1：Timer A 中断、键盘矩阵扫描
+- [ ] VIC-II：40×25 文本模式、字符点阵、边框与背景色
+- [ ] IRQ 链：CIA1 → KERNAL 默认处理程序
+- [ ] headless 集成测试：Node 中跑约 200 帧后，屏幕文本缓冲出现 `READY.`
+
+**验收**：浏览器与 headless 测试都能看到 `READY.` 与光标。
+
+---
+
+## M2 文本与键盘（P0）
+
+- [ ] 键盘矩阵完整映射（物理键 → 行/列），修饰键 Shift / Ctrl / C=
+- [ ] KERNAL `SCNKEY` / 键盘缓冲走官方路径
+- [ ] VIC 文本模式细节：滚动、光标、颜色 RAM
+- [ ] 屏幕虚拟键盘（移动端与无键盘场景）
+
+**验收**：拖入官方 ROM 时，输入 `PRINT "HELLO"` 回车输出 `HELLO`，`LIST` 正常；默认 Open ROMs 下只要求键盘矩阵回显与 KERNAL `CHRIN` 路径可用（见「风险与已知限制」）。
+
+---
+
+## M3 图形与精灵（P0）
+
+- [ ] 位图模式（标准/多色）、ECM
+- [ ] 8 个精灵：多色、扩展、优先级、碰撞检测
+- [ ] 光栅 IRQ、badline、边框绘制
+- [ ] 行级合成到 384×272 帧缓冲（`ImageData` + 整数倍缩放），Pepto 调色板
+- [ ] VIC 渲染快照测试
+
+**验收**：精灵/光栅测试程序画面正确；经典游戏画面与滚动无撕裂。
+
+---
+
+## M4 SID 音频（P1）
+
+- [ ] 3 个振荡器（三角/锯齿/脉冲/噪声）、ADSR、ring mod / sync
+- [ ] 简化多模式滤波器
+- [ ] 按周期推进，每帧批量生成约 880 采样
+- [ ] AudioWorklet 环形缓冲输出，无爆音
+
+**验收**：SID 测试曲可辨识，与参考录音听感接近。
+
+---
+
+## M5 装载（P0）
+
+- [ ] 拖拽/选择 `.prg`：注入内存并从入口启动
+- [ ] 拖拽/选择 `.d64`：KERNAL `LOAD` 陷阱读目录与文件，伪造返回状态
+- [ ] 拖拽/选择 `.crt`（P2）：卡带映像映射到 `$8000`/`$A000`
+- [ ] ROM 与映像的拖放统一入口，错误提示（尺寸/哈希/格式）
+
+**验收**：拖入经典单文件游戏即可游玩；无驱动 ROM 时 `.d64` 也能通过陷阱装载。
+
+---
+
+## M6 真 1541 驱动器（P1）
+
+- [ ] 复用 6510 核心作为驱动器 CPU（1MHz）
+- [ ] 两个 6522 VIA、2KB RAM、16KB DOS ROM 装载
+- [ ] IEC 总线：C64 侧 CIA2 逐位时序 + 驱动器侧响应
+- [ ] GCR 编解码、D64 扇区布局、300 RPM 旋转与磁头步进
+- [ ] 与 C64 侧按周期同步推进
+- [ ] UI 在「陷阱 / 真驱动器」之间切换
+
+**验收**：带 fastloader 的游戏可装载并运行；无 fastloader 时装载速度接近真机。
+
+---
+
+## M7 体验与工程化（P2）
+
+- [ ] 暂停 / 重置 / 快进 / 存档状态
+- [ ] 帧率与性能面板
+- [ ] 全屏、整数倍缩放、扫描线滤镜（可选）
+- [ ] GitHub Pages 自动发布
+- [ ] 手工验收清单：Boulder Dash、Bruce Lee、Lode Runner、International Karate 等
+
+---
+
+## 风险与已知限制
+
+- **Open ROMs 的 BASIC 不完整**：上游 `STATUS.md` 明确列出「多数 BASIC 命令」「整型/浮点变量与数组」「表达式处理」缺失，`CHRIN`/`GETIN` 也没有屏幕设备支持。因此默认固件只保证启动到 `READY.` 与 KERNAL 级功能；BASIC 交互（`PRINT`、`LIST`、变量）的验收必须用用户拖入的官方 ROM。
+- **驱动 ROM 无开源替代**：真 1541 在公开站点上不可能开箱即用，无驱动 ROM 时只能走 KERNAL 陷阱。
+- **行级时序对 IEC 位时序的约束**：真 1541 的位握手要求 C64 侧与驱动器侧在周期粒度同步，fastloader 对时序抖动敏感，M6 需要专门调试。
+- **ROM 版权**：官方 ROM 与 `c64rom` 构建产物只进 `.tmp/`，不随仓库或站点分发。
+
+## 里程碑总览
+
+| 里程碑 | 内容 | 状态 |
+|---|---|---|
+| M0 | 工程骨架 | ✅ |
+| M1 | 启动到 READY. | ⬜ |
+| M2 | 文本与键盘 | ⬜ |
+| M3 | 图形与精灵 | ⬜ |
+| M4 | SID 音频 | ⬜ |
+| M5 | 装载（PRG/D64 陷阱） | ⬜ |
+| M6 | 真 1541 | ⬜ |
+| M7 | 体验与工程化 | ⬜ |

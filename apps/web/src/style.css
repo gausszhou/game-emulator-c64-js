@@ -1,0 +1,94 @@
+:root {
+  color-scheme: dark;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: #14121a;
+  color: #d9d4e7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#app {
+  width: min(860px, 100vw);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.brand {
+  letter-spacing: 0.18em;
+  color: #9a8fc4;
+}
+
+.status {
+  color: #8f8aa8;
+}
+
+.stage {
+  border: 1px solid #2e2a3d;
+  border-radius: 6px;
+  background: #0a0910;
+  padding: 10px;
+  line-height: 0;
+  display: flex;
+  justify-content: center;
+}
+
+#screen {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.button {
+  border: 1px solid #3b3552;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.button:hover {
+  border-color: #6c5eb5;
+}
+
+.hint {
+  color: #6f6986;
+  font-size: 12px;
+}
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  letter-spacing: 0.1em;
+  color: #b8a9ff;
+  background: rgb(20 18 26 / 82%);
+  border: 2px dashed #6c5eb5;
+  pointer-events: none;
+}
+
+.drop-overlay.active {
+  display: flex;
+}

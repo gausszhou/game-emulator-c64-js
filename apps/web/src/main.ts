@@ -1,0 +1,106 @@
+import "./style.css";
+import { C64, PAL, type RomSet } from "@gausszhou/c64";
+import { Input } from "./input";
+import { loadDefaultRoms, parseDroppedFiles } from "./roms";
+import { Screen } from "./screen";
+
+const FRAME_MS = 1000 / PAL.frameHz;
+
+function requireElement<T extends Element>(selector: string): T {
+  const element = document.querySelector<T>(selector);
+  if (!element) throw new Error(`页面结构缺失：${selector}`);
+  return element;
+}
+
+const canvas = requireElement<HTMLCanvasElement>("#screen");
+const statusEl = requireElement<HTMLElement>("#status");
+const overlay = requireElement<HTMLElement>("#drop-overlay");
+const romInput = requireElement<HTMLInputElement>("#rom-input");
+
+const screen = new Screen(canvas);
+const input = new Input(window);
+
+let c64: C64 | null = null;
+let paused = false;
+let lastTime = 0;
+
+function setStatus(text: string): void {
+  statusEl.textContent = text;
+}
+
+function boot(roms: RomSet, note: string): void {
+  c64 = new C64(roms);
+  paused = false;
+  setStatus(note);
+}
+
+function loop(now: number): void {
+  if (lastTime === 0) lastTime = now;
+  let delta = Math.min(now - lastTime, 250);
+  lastTime = now;
+
+  if (input.consumePress("Space")) {
+    paused = !paused;
+    setStatus(paused ? "已暂停（Space 继续）" : "运行中");
+  }
+
+  // 固定步长：PAL 50.125Hz，与显示刷新率解耦；落后时最多补 4 帧
+  if (c64 && !paused) {
+    let budget = 4;
+    while (delta >= FRAME_MS && budget > 0) {
+      screen.render(c64.runFrame());
+      delta -= FRAME_MS;
+      budget -= 1;
+    }
+  }
+
+  requestAnimationFrame(loop);
+}
+
+async function handleFiles(files: File[]): Promise<void> {
+  if (files.length === 0) return;
+  try {
+    const { roms, images } = await parseDroppedFiles(files);
+    if (roms) {
+      boot(roms, "已加载自备 ROM");
+      return;
+    }
+    if (images.length > 0) {
+      setStatus(
+        `收到 ${images.length} 个映像：${images.map((file) => file.name).join("、")}（M5 支持装载）`,
+      );
+      return;
+    }
+    setStatus("需要 KERNAL / BASIC / CHARGEN 三个 ROM 文件");
+  } catch (error) {
+    setStatus(`装载失败：${(error as Error).message}`);
+  }
+}
+
+window.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  overlay.classList.add("active");
+});
+
+window.addEventListener("dragleave", (event) => {
+  if (event.relatedTarget === null) overlay.classList.remove("active");
+});
+
+window.addEventListener("drop", (event) => {
+  event.preventDefault();
+  overlay.classList.remove("active");
+  void handleFiles(Array.from(event.dataTransfer?.files ?? []));
+});
+
+romInput.addEventListener("change", () => {
+  void handleFiles(Array.from(romInput.files ?? []));
+  romInput.value = "";
+});
+
+requestAnimationFrame(loop);
+
+void loadDefaultRoms()
+  .then((roms) => boot(roms, "默认固件：MEGA65 Open ROMs"))
+  .catch((error: unknown) => {
+    setStatus(`默认 ROM 加载失败：${(error as Error).message}`);
+  });

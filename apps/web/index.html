@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Commodore 64 Emulator</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="toolbar">
+        <span class="brand">COMMODORE 64</span>
+        <span id="status" class="status">加载 ROM…</span>
+      </header>
+
+      <main class="stage">
+        <canvas id="screen" width="768" height="544"></canvas>
+      </main>
+
+      <footer class="toolbar">
+        <label class="button">
+          加载 ROM
+          <input id="rom-input" type="file" multiple accept=".rom,.bin" hidden />
+        </label>
+        <span class="hint">
+          拖入 KERNAL / BASIC / CHARGEN 三个 ROM 可覆盖默认固件
+        </span>
+      </footer>
+
+      <div id="drop-overlay" class="drop-overlay">松开以装载</div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
