@@ -1,0 +1,49 @@
+# Changelog
+
+记录模拟器核心与 Web 宿主的功能变化，日期为合并到 `main` 的时间。
+
+## 2026-12-09
+
+首个可玩版本：从工程骨架到能启动 BASIC、键盘输入、图形与声音，并部署到 GitHub Pages。
+
+### 新增
+
+**模拟器核心（`@gausszhou/c64`）**
+
+- **M0 工程骨架**：pnpm workspace、TypeScript + Vite + Vitest；6510 全部官方指令与十进制模式，Klaus 功能测试跑到 `$3469`；PAL 6569 时序（63 周期 × 312 行，50.125 Hz）；存储体切换、CIA / VIA / 1541 骨架与 ROM 装载。
+- **M1 冷启动**：CIA1 定时器与 VIC 光栅中断，KERNAL / BASIC 初始化后进入 `READY.`；默认 MEGA65 Open ROMs，也支持官方 ROM。
+- **M2 键盘矩阵**：CIA1 PA 选行、PB 读列，C64 键位与 Shift 组合；宿主可注入按键，自动化验收 `PRINT "HELLO"`。
+- **M3 VIC-II 行级渲染**：文本 / 多色文本 / ECM、标准 / 多色位图、8 个精灵（多色、XY 扩展、优先级、碰撞）、38 / 40 列、X / Y 滚动、Pepto 调色板、384×272 帧缓冲；帧快照测试。
+- **M4 SID**：三路振荡器（三角 / 锯齿 / 脉冲 / 噪声）、ADSR、ring mod / sync 近似、状态变量滤波器；44.1kHz 采样，每帧约 880 个。
+
+**Web 宿主（`@gausszhou/c64-web`）**
+
+- Canvas 渲染与 50.125Hz 帧循环，Esc 暂停。
+- 物理键盘映射、屏幕虚拟键盘、ROM 文件选择与拖放装载。
+- SID 音频输出：AudioWorklet 环形缓冲、首次交互自动开启、静音开关。
+- C64 显示器外壳界面：米色机壳、屏幕凹槽、扫描线 / 反光 / 暗角、彩虹徽标、电源灯、实体按键、响应式布局。
+- favicon（SVG + 16 / 32 PNG + apple-touch-icon）。
+
+**工程与文档**
+
+- GitHub Actions：CI（typecheck / test / build）与 GitHub Pages 部署。
+- 文档：`README`、`WIKI`（项目手册）、`ROADMAP`、`CONTEXT`（术语表）、三份 ADR（行级 VIC、Open ROMs 优先、真驱动器 + 陷阱回退）。
+
+### 变更
+
+- 开发服务器默认端口改为 `5329`（原 Vite 默认 5173）。
+- ROM 策略：默认 MEGA65 Open ROMs（LGPL-3.0）；官方 ROM 由用户自备，不随仓库分发。
+
+### 修复
+
+- 宿主帧循环未累加 rAF 时间差，导致画面不刷新（黑屏）。
+- VIC 的 YSCROLL 方向处理错误，启动画面顶部字符被裁掉。
+- SID 波形为单极性，直出带直流偏置；改为中心化后交流耦合输出。
+
+### 已知限制
+
+- 仅保证 PAL；NTSC 未验证。
+- VIC 非 cycle-exact：badline 不抢 CPU 周期，精灵 DMA 竞争与边框技巧未建模。
+- SID 的 ADSR 为线性近似，ring mod / sync 与滤波器未按 VICE / 6581 校准。
+- 尚未支持 `.prg` / `.d64` 装载（M5）与真 1541（M6）；拖入映像文件目前不会启动。
+- MEGA65 Open ROMs 的 BASIC 不完整，交互验收需要自备官方 ROM。

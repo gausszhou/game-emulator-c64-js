@@ -6,7 +6,7 @@
 
 ![C64 显示器外壳界面](./docs/assets/web-monitor.png)
 
-> M0–M4 已完成：能启动到 BASIC `READY.`，键盘可输入，VIC-II 支持文本/位图/精灵，SID 可出声。进度见 [ROADMAP.md](./ROADMAP.md)。
+> M0–M4 已完成：能启动到 BASIC `READY.`，键盘可输入，VIC-II 支持文本/位图/精灵，SID 可出声。进度见 [ROADMAP.md](./ROADMAP.md)，变更记录见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 包结构
 
@@ -22,7 +22,7 @@
 C64 需要三块固件：KERNAL（`$E000-$FFFF`）、BASIC（`$A000-$BFFF`）、CHARGEN（`$D000-$DFFF`）。
 
 - **默认**：随包分发的 [MEGA65 Open ROMs](https://github.com/MEGA65/open-roms) 通用构建（LGPL-3.0，见 `apps/web/public/roms/NOTICE.md`）。
-- **覆盖**：页面支持拖拽/选择自备的官方 ROM（`basic.901226-01` / `kernal.901227-03` / `chargen.901225-01`），校验尺寸与哈希。
+- **覆盖**：页面支持拖拽/选择自备的官方 ROM（`basic.901226-01` / `kernal.901227-03` / `chargen.901225-01`），校验尺寸。
 - **测试**：只用 `mist64/c64rom` 构建的原版 ROM 做本地夹具，放在 `.tmp/`（gitignore），不随仓库分发。
 
 ## 快速开始
@@ -70,6 +70,7 @@ make -C .tmp/c64rom        # 需要 cc65 工具链
 
 ## 文档
 
+- [项目手册 WIKI](./WIKI.md)
 - [路线图 ROADMAP](./ROADMAP.md)
 - [术语表 CONTEXT](./CONTEXT.md)
 - [架构决策 ADR](./docs/adr/)
