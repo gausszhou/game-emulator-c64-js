@@ -2,7 +2,7 @@
 
 用 TypeScript + Vite 从零手写的 Commodore 64 模拟器，组织为 pnpm workspace。
 
-> M0–M2 已完成：浏览器与 Node 里都能启动到 BASIC `READY.`，键盘与虚拟键盘可输入。进度见 [ROADMAP.md](./ROADMAP.md)。
+> M0–M3 已完成：能启动到 BASIC `READY.`，键盘可输入，VIC-II 支持文本/位图/精灵。进度见 [ROADMAP.md](./ROADMAP.md)。
 
 ## 包结构
 

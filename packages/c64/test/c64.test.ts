@@ -41,6 +41,7 @@ describe("C64 骨架", () => {
   it("边框色与背景色分别落在正确位置", () => {
     const c64 = new C64(createEmptyRomSet());
     c64.bus.write(0xd011, 0x10); // 显示开，24 行，yscroll=0
+    c64.bus.write(0xd016, 0x08); // 40 列模式（复位后默认是 38 列）
     c64.bus.write(0xd018, 0x15); // 屏幕 $0400，字符 $1000
     c64.bus.write(0xd020, 0x0e); // 边框浅蓝
     c64.bus.write(0xd021, 0x06); // 背景蓝

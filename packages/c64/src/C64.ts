@@ -37,9 +37,13 @@ export class C64 {
       colorRam: this.vic.colorRam,
     });
 
-    this.vic.readMemory = (offset) => {
+    this.vic.readRam = (offset) => {
       const bank = (~this.cia2.portAOutput) & 0x03;
-      return this.bus.readVic(bank, offset);
+      return this.bus.readVicRam(bank, offset);
+    };
+    this.vic.readChar = (offset) => {
+      const bank = (~this.cia2.portAOutput) & 0x03;
+      return this.bus.readVicChar(bank, offset);
     };
     this.cia1.portBInput = () => this.keyboard.readColumns(this.cia1.portAOutput);
 

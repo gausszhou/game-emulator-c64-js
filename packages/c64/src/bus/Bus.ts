@@ -98,10 +98,15 @@ export class Bus {
   }
 
   /**
-   * VIC-II 的 14 位地址空间。bank 由 CIA2 端口 A 的低两位取反决定；
-   * 偏移 $1000-$1FFF 在 VIC 眼里是字符 ROM。
+   * VIC-II 的 14 位地址空间（存储体 0-3）。bank 由 CIA2 端口 A 的低两位取反决定。
+   * 图形/位图/精灵数据一律读 RAM；字符点阵才可能落在字符 ROM 上。
    */
-  readVic(bank: number, offset: number): number {
+  readVicRam(bank: number, offset: number): number {
+    return this.ram[(bank * 0x4000 + (offset & 0x3fff)) & 0xffff]!;
+  }
+
+  /** 取字符点阵：$1000-$1FFF 段由字符 ROM 覆盖，其余仍是 RAM。 */
+  readVicChar(bank: number, offset: number): number {
     const within = offset & 0x3fff;
     if ((within & 0x3000) === 0x1000) {
       return this.roms.chargen[within & 0x0fff]!;
