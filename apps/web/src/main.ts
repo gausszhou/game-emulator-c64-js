@@ -1,5 +1,6 @@
 import "./style.css";
 import { C64, PAL, type RomSet } from "@gausszhou/c64";
+import { AudioOutput } from "./audio";
 import { Input } from "./input";
 import { loadDefaultRoms, parseDroppedFiles } from "./roms";
 import { Screen } from "./screen";
@@ -19,6 +20,7 @@ const overlay = requireElement<HTMLElement>("#drop-overlay");
 const romInput = requireElement<HTMLInputElement>("#rom-input");
 const vkToggle = requireElement<HTMLButtonElement>("#vk-toggle");
 const vkPanel = requireElement<HTMLElement>("#virtual-keyboard");
+const soundToggle = requireElement<HTMLButtonElement>("#sound-toggle");
 
 const screen = new Screen(canvas);
 
@@ -27,6 +29,10 @@ let paused = false;
 let lastTime = 0;
 let accumulator = 0;
 
+const audio = new AudioOutput();
+let audioStarted = false;
+let audioRate = 44100;
+
 function setStatus(text: string): void {
   statusEl.textContent = text;
 }
@@ -34,7 +40,21 @@ function setStatus(text: string): void {
 function togglePause(): void {
   paused = !paused;
   accumulator = 0;
+  c64?.sid.drainSamples();
   setStatus(paused ? "已暂停（Esc 继续）" : "运行中");
+}
+
+async function enableAudio(): Promise<void> {
+  if (audioStarted) return;
+  try {
+    audioRate = await audio.start();
+    c64?.sid.setSampleRate(audioRate);
+    audioStarted = true;
+    soundToggle.textContent = "静音";
+    setStatus(`声音已开启（${audioRate} Hz）`);
+  } catch (error) {
+    setStatus(`音频启动失败：${(error as Error).message}`);
+  }
 }
 
 const handleMatrix: (row: number, column: number, pressed: boolean) => void = (
@@ -50,6 +70,7 @@ new VirtualKeyboard(vkPanel, handleMatrix);
 
 function boot(roms: RomSet, note: string): void {
   c64 = new C64(roms);
+  if (audioStarted) c64.sid.setSampleRate(audioRate);
   paused = false;
   accumulator = 0;
   setStatus(note);
@@ -65,6 +86,8 @@ function loop(now: number): void {
     let budget = 4;
     while (accumulator >= FRAME_MS && budget > 0) {
       screen.render(c64.runFrame());
+      const samples = c64.sid.drainSamples();
+      if (audioStarted) audio.push(samples);
       accumulator -= FRAME_MS;
       budget -= 1;
     }
@@ -113,6 +136,19 @@ romInput.addEventListener("change", () => {
   void handleFiles(Array.from(romInput.files ?? []));
   romInput.value = "";
 });
+
+soundToggle.addEventListener("click", () => {
+  if (!audioStarted) {
+    void enableAudio();
+    return;
+  }
+  audio.setMuted(!audio.isMuted);
+  soundToggle.textContent = audio.isMuted ? "取消静音" : "静音";
+  setStatus(audio.isMuted ? "声音已静音" : "声音已开启");
+});
+
+window.addEventListener("pointerdown", () => void enableAudio(), { once: true });
+window.addEventListener("keydown", () => void enableAudio(), { once: true });
 
 vkToggle.addEventListener("click", () => {
   vkPanel.hidden = !vkPanel.hidden;

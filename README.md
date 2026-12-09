@@ -2,7 +2,7 @@
 
 用 TypeScript + Vite 从零手写的 Commodore 64 模拟器，组织为 pnpm workspace。
 
-> M0–M3 已完成：能启动到 BASIC `READY.`，键盘可输入，VIC-II 支持文本/位图/精灵。进度见 [ROADMAP.md](./ROADMAP.md)。
+> M0–M4 已完成：能启动到 BASIC `READY.`，键盘可输入，VIC-II 支持文本/位图/精灵，SID 可出声。进度见 [ROADMAP.md](./ROADMAP.md)。
 
 ## 包结构
 
@@ -36,6 +36,7 @@ pnpm build      # core 类型产物 + web 静态站点
 - 键盘直接打字；`Esc` 暂停/继续。
 - Shift 按字符自动附带：打 `"` 等同于 C64 的 `Shift+2`；字母一律按无 Shift 处理（默认字符集下就是大写）。
 - 工具栏「虚拟键盘」可展开屏幕键盘，触屏设备默认展开；物理键盘与虚拟键盘可混用。
+- 首次按键或点击会自动开启声音，工具栏「声音」按钮可静音；示例曲见 [`docs/assets/sid-demo.wav`](./docs/assets/sid-demo.wav)。
 - 拖入 KERNAL / BASIC / CHARGEN 三个 ROM 可覆盖默认固件。
 
 ## 测试夹具
