@@ -3,31 +3,47 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#141018" />
     <link rel="icon" href="data:," />
     <title>Commodore 64 Emulator</title>
   </head>
   <body>
     <div id="app">
-      <header class="toolbar">
-        <span class="brand">COMMODORE 64</span>
-        <span id="status" class="status">加载 ROM…</span>
-      </header>
-
-      <main class="stage">
-        <canvas id="screen" width="768" height="544"></canvas>
-      </main>
-
-      <footer class="toolbar">
-        <div class="controls">
-          <label class="button">
-            加载 ROM
-            <input id="rom-input" type="file" multiple accept=".rom,.bin" hidden />
-          </label>
-          <button id="vk-toggle" class="button" type="button">虚拟键盘</button>
-          <button id="sound-toggle" class="button" type="button">声音</button>
+      <div class="monitor">
+        <div class="monitor-top">
+          <span class="vents" aria-hidden="true"></span>
+          <span class="wordmark">commodore</span>
         </div>
-        <span class="hint">Esc 暂停 · 首次按键自动开启声音 · 拖入 ROM 覆盖固件</span>
-      </footer>
+
+        <div class="bezel">
+          <div class="screen-recess">
+            <div class="screen-glass">
+              <canvas id="screen" width="768" height="544" aria-label="Commodore 64 屏幕"></canvas>
+              <span class="scanlines" aria-hidden="true"></span>
+              <span class="glare" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="bezel-strip">
+            <span class="rainbow" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="c64-badge">C64</span>
+            <span id="status" class="status" role="status" aria-live="polite">加载 ROM…</span>
+            <span class="power"><i class="led" aria-hidden="true"></i>POWER</span>
+          </div>
+        </div>
+
+        <div class="chin">
+          <div class="controls">
+            <label class="case-button">
+              Load ROM
+              <input id="rom-input" type="file" multiple accept=".rom,.bin" hidden />
+            </label>
+            <button id="vk-toggle" class="case-button" type="button">Keyboard</button>
+            <button id="sound-toggle" class="case-button" type="button">Sound</button>
+          </div>
+          <span class="hint">Esc 暂停 · 首次按键开启声音 · 拖入 ROM 覆盖固件</span>
+        </div>
+      </div>
 
       <section id="virtual-keyboard" class="virtual-keyboard" hidden></section>
 

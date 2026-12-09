@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  background: #14121a;
+  background: #0c0a10;
   color: #d9d4e7;
 }
 
@@ -13,108 +13,327 @@ body {
   margin: 0;
   min-height: 100vh;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  background:
+    radial-gradient(1100px 620px at 50% -12%, #2b2336 0%, #171320 46%, #0a0810 100%),
+    #0a0810;
 }
 
-#app {
-  width: min(860px, 100vw);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 13px;
-}
-
-.brand {
-  letter-spacing: 0.18em;
-  color: #9a8fc4;
-}
-
-.status {
-  color: #8f8aa8;
-}
-
-.stage {
-  border: 1px solid #2e2a3d;
-  border-radius: 6px;
-  background: #0a0910;
-  padding: 10px;
-  line-height: 0;
-  display: flex;
-  justify-content: center;
-}
-
-#screen {
-  max-width: 100%;
-  max-height: calc(100vh - 200px);
-  width: auto;
-  height: auto;
-  image-rendering: pixelated;
-}
-
-.button {
-  border: 1px solid #3b3552;
-  border-radius: 4px;
-  padding: 6px 12px;
-  cursor: pointer;
-  user-select: none;
-}
-
-.button:hover {
-  border-color: #6c5eb5;
-}
-
-.hint {
-  color: #6f6986;
-  font-size: 12px;
-}
-
-.drop-overlay {
+body::after {
+  content: "";
   position: fixed;
-  inset: 0;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  letter-spacing: 0.1em;
-  color: #b8a9ff;
-  background: rgb(20 18 26 / 82%);
-  border: 2px dashed #6c5eb5;
+  inset: auto 0 0;
+  height: 32vh;
+  background: linear-gradient(180deg, transparent, rgb(5 4 8 / 55%));
   pointer-events: none;
 }
 
-.drop-overlay.active {
+#app {
+  position: relative;
+  width: min(960px, 100vw);
+  margin: auto;
+  padding: clamp(12px, 3vw, 30px);
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ---------- 机壳 ---------- */
+
+.monitor {
+  position: relative;
+  /* 按视口高度收一点，保证显示器外壳不被窗口裁掉 */
+  width: min(100%, max(340px, calc((100vh - 220px) * 1.5)));
+  margin-inline: auto;
+  padding: 12px 22px 20px;
+  border-radius: 30px 30px 22px 22px;
+  background:
+    linear-gradient(180deg, #ded2ba 0%, #d3c6ab 38%, #c8bb9e 72%, #bcae90 100%);
+  box-shadow:
+    0 2px 0 rgb(255 255 255 / 55%) inset,
+    0 -3px 0 rgb(96 82 60 / 30%) inset,
+    0 24px 50px rgb(0 0 0 / 55%),
+    0 6px 14px rgb(0 0 0 / 35%);
+}
+
+.monitor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgb(255 255 255 / 4%) 0 1px,
+    transparent 1px 3px
+  );
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.monitor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 2px 8px 10px;
+}
+
+.vents {
+  width: clamp(90px, 22%, 190px);
+  height: 9px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(96 82 60 / 55%) 0 5px,
+    rgb(255 255 255 / 18%) 5px 6px,
+    transparent 6px 12px
+  );
+  box-shadow: 0 1px 0 rgb(255 255 255 / 35%);
+  opacity: 0.75;
+}
+
+.wordmark {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(14px, 1.8vw, 18px);
+  letter-spacing: 0.04em;
+  color: #6c5b41;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 55%);
+}
+
+/* ---------- 屏幕与边框 ---------- */
+
+.bezel {
+  position: relative;
+  padding: 18px 20px 14px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #3b352b, #2a251e 55%, #211d17);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 22%) inset,
+    0 -2px 6px rgb(0 0 0 / 45%) inset,
+    0 6px 16px rgb(0 0 0 / 30%);
+}
+
+.screen-recess {
+  padding: 9px;
+  border-radius: 12px;
+  background: #070605;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 70%),
+    0 0 26px rgb(0 0 0 / 85%) inset;
+}
+
+.screen-glass {
+  position: relative;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #000;
+  line-height: 0;
+}
+
+#screen {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  border-radius: 7px;
+  background: #000;
+}
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: repeating-linear-gradient(
+    0deg,
+    rgb(0 0 0 / 22%) 0 1px,
+    transparent 1px 3px
+  );
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.screen-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 80px rgb(0 0 0 / 45%),
+    inset 0 0 14px rgb(0 0 0 / 55%);
+  pointer-events: none;
+}
+
+.glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background:
+    linear-gradient(132deg, rgb(255 255 255 / 13%) 0%, transparent 38%),
+    radial-gradient(120% 90% at 18% 0%, rgb(255 255 255 / 8%), transparent 55%);
+  pointer-events: none;
+}
+
+/* ---------- 边框上的铭牌 ---------- */
+
+.bezel-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px 0;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+}
+
+.rainbow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 30px;
+}
+
+.rainbow i {
+  display: block;
+  height: 3px;
+  border-radius: 1px;
+}
+
+.rainbow i:nth-child(1) {
+  background: #d4463b;
+}
+
+.rainbow i:nth-child(2) {
+  background: #e08a35;
+}
+
+.rainbow i:nth-child(3) {
+  background: #e7d16a;
+}
+
+.rainbow i:nth-child(4) {
+  background: #7fa265;
+}
+
+.c64-badge {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #17140f;
+  color: #e6dcc3;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 14%) inset;
+}
+
+.status {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #cfc3a6;
+  letter-spacing: 0.08em;
+}
+
+.power {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #b4a688;
+}
+
+.led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a72, #d02b1a 65%, #7d1208);
+  box-shadow:
+    0 0 6px rgb(255 70 45 / 80%),
+    0 1px 1px rgb(0 0 0 / 60%);
+}
+
+/* ---------- 机身前脸 ---------- */
+
+.chin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 6px 0;
 }
 
 .controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
-button.button {
+.case-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  border: 1px solid #9a8c70;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #e9dfc9, #d6c9ac 60%, #cabd9f);
+  color: #453b2b;
   font: inherit;
-  color: inherit;
-  background: transparent;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 65%) inset,
+    0 2px 0 #a2947a,
+    0 3px 4px rgb(0 0 0 / 25%);
+  transition: transform 60ms ease, box-shadow 60ms ease;
 }
+
+.case-button:hover {
+  background: linear-gradient(180deg, #f0e7d3, #ddd0b4 60%, #d1c4a6);
+}
+
+.case-button:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 55%) inset,
+    0 0 0 #a2947a,
+    0 1px 2px rgb(0 0 0 / 25%);
+}
+
+.case-button:focus-visible {
+  outline: 2px solid #7d6a4c;
+  outline-offset: 2px;
+}
+
+.hint {
+  flex: 1;
+  text-align: right;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: #6f6048;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 40%);
+}
+
+/* ---------- 虚拟键盘 ---------- */
 
 .virtual-keyboard {
+  width: min(100%, max(340px, calc((100vh - 220px) * 1.5)));
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px;
-  border: 1px solid #2e2a3d;
-  border-radius: 6px;
-  background: #0d0b14;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid #2c251c;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #241f18, #171310);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 7%) inset,
+    0 12px 26px rgb(0 0 0 / 45%);
 }
 
 .virtual-keyboard[hidden] {
@@ -123,28 +342,35 @@ button.button {
 
 .vk-row {
   display: flex;
-  gap: 4px;
+  gap: 5px;
 }
 
 .vk-key {
-  flex: 1;
-  min-width: 32px;
-  padding: 8px 4px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 9px 4px;
+  border: 1px solid #6d5a42;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #5a4834, #443628 65%, #382c21);
+  color: #ead9b8;
   font: inherit;
-  font-size: 13px;
-  color: #d9d4e7;
-  background: #1c1828;
-  border: 1px solid #3b3552;
-  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
   user-select: none;
   touch-action: none;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 22%) inset,
+    0 2px 0 #1d1711,
+    0 3px 5px rgb(0 0 0 / 35%);
 }
 
 .vk-key:active {
-  background: #6c5eb5;
-  border-color: #6c5eb5;
-  color: #fff;
+  transform: translateY(2px);
+  background: linear-gradient(180deg, #6b5640, #52412f);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 18%) inset,
+    0 0 0 #1d1711;
 }
 
 .vk-wide {
@@ -153,4 +379,71 @@ button.button {
 
 .vk-space {
   flex: 5;
+}
+
+/* ---------- 拖放提示 ---------- */
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  margin: 24px;
+  border: 2px dashed #d8c8a6;
+  border-radius: 18px;
+  background: rgb(12 9 14 / 84%);
+  color: #f0e4c8;
+  font-size: 20px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  backdrop-filter: blur(3px);
+  pointer-events: none;
+}
+
+.drop-overlay.active {
+  display: flex;
+}
+
+/* ---------- 小屏 ---------- */
+
+@media (max-width: 640px) {
+  #app {
+    padding: 10px;
+    gap: 12px;
+  }
+
+  .monitor {
+    padding: 10px 12px 16px;
+    border-radius: 22px;
+  }
+
+  .bezel {
+    padding: 12px 12px 10px;
+  }
+
+  .chin {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .hint {
+    text-align: left;
+  }
+
+  .bezel-strip {
+    gap: 8px;
+    letter-spacing: 0.08em;
+  }
+
+  .vk-row {
+    gap: 3px;
+  }
+
+  .vk-key {
+    min-width: 0;
+    padding: 8px 1px;
+    font-size: 10px;
+  }
 }
