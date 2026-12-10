@@ -44,3 +44,58 @@ describe("真实游戏验收", () => {
     },
   );
 });
+
+/** 把 PRG 包成最小 D64：目录 18/1，文件从 17/0 开始。 */
+function buildD64(prg: Uint8Array): Uint8Array {
+  const image = new Uint8Array(174848);
+  const sectorsPerTrack = (track: number): number =>
+    track <= 17 ? 21 : track <= 24 ? 19 : track <= 30 ? 18 : 17;
+  const offset = (track: number, sector: number): number => {
+    let result = 0;
+    for (let t = 1; t < track; t++) result += sectorsPerTrack(t) * 256;
+    return result + sector * 256;
+  };
+  const sectorCount = Math.ceil(prg.length / 254);
+  for (let index = 0; index < sectorCount; index++) {
+    const base = offset(17, index);
+    image[base] = index + 1 < sectorCount ? 17 : 0;
+    image[base + 1] = index + 1 < sectorCount ? index + 1 : 0;
+    image.set(prg.subarray(index * 254, index * 254 + 254), base + 2);
+  }
+  const dir = offset(18, 1);
+  image[dir + 1] = 0xff;
+  image[dir + 2] = 0x82;
+  image[dir + 3] = 17;
+  for (let index = 0; index < 5; index++) {
+    image[dir + 5 + index] = "100BOX".charCodeAt(index) || 0xa0;
+  }
+  image[dir + 30] = sectorCount & 0xff;
+  image[dir + 31] = sectorCount >> 8;
+  return image;
+}
+
+describe("真驱动器大文件传输", () => {
+  it.skipIf(!hasOfficial)(
+    "2989 字节 100BOX 完整写入 $0801",
+    { timeout: 60_000 },
+    () => {
+      const roms: RomSet = {
+        kernal: new Uint8Array(readFileSync(fileURLToPath(new URL("kernal.bin", OFFICIAL_DIR)))),
+        basic: new Uint8Array(readFileSync(fileURLToPath(new URL("basic.bin", OFFICIAL_DIR)))),
+        chargen: new Uint8Array(readFileSync(fileURLToPath(new URL("chargen_openroms.rom", WEB_ROM_DIR)))),
+      };
+      const prg = new Uint8Array(readFileSync(GAME_PATH));
+      const c64 = new C64(roms);
+      for (let frame = 0; frame < 400; frame++) c64.runFrame();
+
+      c64.setDriveMode("true");
+      c64.mountDisk(buildD64(prg));
+      c64.queueText('LOAD"*",8,1\r');
+      for (let frame = 0; frame < 3000; frame++) c64.runFrame();
+
+      let same = 0;
+      while (same < prg.length - 2 && c64.bus.ram[0x0801 + same] === prg[2 + same]) same++;
+      expect(same).toBe(prg.length - 2);
+    },
+  );
+});
