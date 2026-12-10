@@ -229,6 +229,7 @@ const samples = c64.sid.drainSamples();
 - 驱动器端点：ATN 拉低后拉低 DATA 应答，CLK 释放后进入接收；解析 LISTEN/TALK/UNLISTEN/UNTALK 与 secondary。
 - 真实 KERNAL 验证：`LOAD"*",8` 能收到 `$28`（LISTEN 8）与 `$F0`（OPEN secondary）；未完成的字节由 ATN 释放复位。
 - OPEN secondary 后的字节按文件名/命令数据解析，直到 UNLISTEN。
+- 官方 KERNAL `LOAD"*",8` 完整命令序列 `$28 $F0 $3F $48 $60`（LISTEN/OPEN/UNLISTEN/TALK/secondary）已被驱动器端接收。
 - GCR：4→5 编码表、位流打包/解包；256 字节扇区编码为 320 字节。
 - 机械层：VIA2 PB0-1 步进相位、PB2 电机、PB3 LED、PB4 写保护；300 RPM 旋转累计。
 - 扇区布局：5×FF sync + 10 字节头 + 9×55 gap + 5×FF sync + 325 数据 + 4×55；整轨约 358×扇区数字节。

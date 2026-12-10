@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { C64, IecCommandDecoder, createEmptyRomSet } from "../src/index.ts";
 
@@ -45,6 +47,15 @@ describe("DriveIec 接入", () => {
   });
 });
 
+const OFFICIAL_DIR = new URL("../../../.tmp/c64rom/", import.meta.url);
+const hasOfficial =
+  existsSync(fileURLToPath(new URL("kernal.bin", OFFICIAL_DIR))) &&
+  existsSync(fileURLToPath(new URL("basic.bin", OFFICIAL_DIR)));
+
+function bootOfficial(c64: C64): void {
+  for (let frame = 0; frame < 400; frame++) c64.runFrame();
+}
+
 describe("真实 KERNAL IEC 命令流", () => {
   it("LOAD\"*\",8 会先发送 LISTEN 8 与 OPEN secondary $F0", { timeout: 30_000 }, async () => {
     const { readFileSync } = await import("node:fs");
@@ -66,4 +77,26 @@ describe("真实 KERNAL IEC 命令流", () => {
       { type: "secondary", device: 8, command: 0xf0, channel: 0 },
     ]);
   });
+
+  it.skipIf(!hasOfficial)(
+    "官方 KERNAL 发送完整的 OPEN/TALK 命令序列",
+    { timeout: 30_000 },
+    () => {
+      const webDir = new URL("../../../apps/web/public/roms/", import.meta.url);
+      const c64 = new C64({
+        kernal: new Uint8Array(readFileSync(fileURLToPath(new URL("kernal.bin", OFFICIAL_DIR)))),
+        basic: new Uint8Array(readFileSync(fileURLToPath(new URL("basic.bin", OFFICIAL_DIR)))),
+        chargen: new Uint8Array(readFileSync(fileURLToPath(new URL("chargen_openroms.rom", webDir)))),
+      });
+      bootOfficial(c64);
+      c64.queueKeyboard('LOAD"*",8\r');
+      for (let frame = 0; frame < 160; frame++) c64.runFrame();
+
+      expect(c64.driveIec.received.slice(0, 5)).toEqual([0x28, 0xf0, 0x3f, 0x48, 0x60]);
+      expect(c64.driveIec.events.slice(-2)).toEqual([
+        { type: "talk", device: 8 },
+        { type: "secondary", device: 8, command: 0x60, channel: 0 },
+      ]);
+    },
+  );
 });
