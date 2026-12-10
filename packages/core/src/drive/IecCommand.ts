@@ -46,7 +46,7 @@ export class IecCommandDecoder {
     if (this.state === "secondary") {
       const command = value & 0xf0;
       const channel = value & 0x0f;
-      this.state = command === 0x60 || command === 0x70 ? "data" : "idle";
+      this.state = command === 0x60 || command === 0x70 || command === 0xf0 ? "data" : "idle";
       return [{ type: "secondary", device: this.device, command, channel }];
     }
 

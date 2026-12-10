@@ -25,6 +25,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - 修正 IEC 串行线极性：7406 反相后端口位 1 表示拉低；新增 `IecByteReceiver`（CLK 上升沿、LSB 优先、ACK）。
 - `IecCommandDecoder` 解析 LISTEN/TALK/UNLISTEN/UNTALK 与 secondary；`DriveIec` 接入 C64 CIA2 写入，ATN 拉低时回 ACK 并接收命令。
 - IEC 输入回读改为直接取线电平（输出仍经 7406 反相）；跳过 ATN 应答后的首个 CLK 上升沿，ACK 在下一字节起始沿释放。真实 KERNAL `LOAD"*",8` 已验证收到 LISTEN/OPEN secondary。
+- OPEN secondary `$F0` 后的字节进入命令数据态，按文件名解析直到 UNLISTEN。
 - 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
 
 **Web 宿主（`@gausszhou/c64-web`）**

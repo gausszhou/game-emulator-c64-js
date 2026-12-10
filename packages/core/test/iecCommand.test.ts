@@ -18,13 +18,14 @@ describe("IEC ATN 命令解析", () => {
     expect(decoder.feed(0x5f)).toEqual([{ type: "untalk" }]);
   });
 
-  it("LOAD secondary 0xF0 不进入命令数据态", () => {
+  it("OPEN secondary 0xF0 后的字节是文件名", () => {
     const decoder = new IecCommandDecoder();
     decoder.feed(0x28);
     expect(decoder.feed(0xf0)).toEqual([
       { type: "secondary", device: 8, command: 0xf0, channel: 0x00 },
     ]);
-    expect(decoder.feed(0xaa)).toEqual([]);
+    expect(decoder.feed(0x2a)).toEqual([{ type: "data", byte: 0x2a }]);
+    expect(decoder.feed(0x3f)).toEqual([{ type: "unlisten" }]);
   });
 });
 
