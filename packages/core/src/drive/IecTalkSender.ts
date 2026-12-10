@@ -95,14 +95,14 @@ export class IecTalkSender {
         this.setClkLow(true);
         this.setDataLow(false);
         this.state = "bitHigh";
-        this.timer = 1000;
+        this.timer = 300;
         break;
 
       case "eoiPause":
         this.setDataLow(false);
         this.setClkLow(true);
         this.state = "bitHigh";
-        this.timer = 1000;
+        this.timer = 300;
         break;
 
       case "bitHigh": {
@@ -110,14 +110,14 @@ export class IecTalkSender {
           this.state = "eoi";
           this.setDataLow(true);
           this.setClkLow(false);
-          this.timer = 2000;
+          this.timer = 600;
           break;
         }
         const value = this.data[this.index]!;
         this.setDataLow(((value >> this.bit) & 1) === 0);
         this.setClkLow(false);
         this.state = "bitLow";
-        this.timer = 1000;
+        this.timer = 300;
         break;
       }
 
@@ -128,12 +128,12 @@ export class IecTalkSender {
           this.bit = 0;
           this.index++;
           this.state = "waitLow";
-          this.timer = 5000;
+          this.timer = 1000;
           this.setDataLow(false);
           this.setClkLow(true);
         } else {
           this.state = "bitHigh";
-          this.timer = 1000;
+          this.timer = 300;
         }
         break;
 

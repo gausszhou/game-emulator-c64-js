@@ -93,11 +93,16 @@ describe("真驱动器大文件传输", () => {
       c64.setDriveMode("true");
       c64.mountDisk(buildD64(prg));
       c64.queueText('LOAD"*",8,1\r');
-      for (let frame = 0; frame < 3000; frame++) c64.runFrame();
-
       let same = 0;
-      while (same < prg.length - 2 && c64.bus.ram[0x0801 + same] === prg[2 + same]) same++;
+      let frames = 0;
+      for (; frames < 2000; frames++) {
+        c64.runFrame();
+        same = 0;
+        while (same < prg.length - 2 && c64.bus.ram[0x0801 + same] === prg[2 + same]) same++;
+        if (same === prg.length - 2) break;
+      }
       expect(same).toBe(prg.length - 2);
+      expect(frames).toBeLessThan(2000);
     },
   );
 });
@@ -119,7 +124,7 @@ describe("真驱动器装载并运行", () => {
       c64.setDriveMode("true");
       c64.mountDisk(buildD64(prg));
       c64.queueText('LOAD"*",8,1\rRUN\r');
-      for (let frame = 0; frame < 3600; frame++) c64.runFrame();
+      for (let frame = 0; frame < 1200; frame++) c64.runFrame();
 
       expect(screenText(c64)).toContain("$100 BOX");
     },
