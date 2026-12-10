@@ -50,6 +50,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - 真驱动器按 KERNAL 文件名指针选择 D64 文件；`LOAD"$"` 返回目录列表。
 - 验证真驱动器目录 LIST，以及 MARKANOID 经真实 1541 启动到位图关卡。
 - 增加 CIA Timer A/B 独立测试；严格 EOI 仍受 KERNAL IRQ 清 ICR 影响。
+- 记录 Timer B 标志注入导致末字节错位的实验结论。
 - 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
 
 **Web 宿主（`@gausszhou/c64-web`）**
