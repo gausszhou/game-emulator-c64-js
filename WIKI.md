@@ -234,6 +234,7 @@ const samples = c64.sid.drainSamples();
 - 已接入 IEC 电气层：C64 CIA2（PA3/4/5 输出，PA6/7 输入）与驱动器 VIA1（PB0/2/7 输入，PB1/3/4 输出）通过开集电极 ATN/CLK/DATA 相连，含 ATNA 自动应答；串行线经 7406 反相，端口位 1 表示拉低。
 - IEC 字节接收：ATN 低时按 CLK 上升沿采样 DATA，LSB 优先，8 位后在 DATA 上回 ACK。
 - 驱动器端点：ATN 拉低后拉低 DATA 应答，CLK 释放后进入接收；解析 LISTEN/TALK/UNLISTEN/UNTALK 与 secondary。
+- 周期同步：每扫描线 C64 与 1541 各推进 63 周期；`C64.runFrame()` 三帧后 `drive.elapsedCycles` 为 3×(63×312)。
 - 真实 KERNAL 验证：`LOAD"*",8` 能收到 `$28`（LISTEN 8）与 `$F0`（OPEN secondary）；未完成的字节由 ATN 释放复位。
 - OPEN secondary 后的字节按文件名/命令数据解析，直到 UNLISTEN。
 - 官方 KERNAL `LOAD"*",8` 完整命令序列 `$28 $F0 $3F $48 $60`（LISTEN/OPEN/UNLISTEN/TALK/secondary）已被驱动器端接收。

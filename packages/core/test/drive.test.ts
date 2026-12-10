@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { C64, PAL, type RomSet } from "../src/index.ts";
 import { DRIVE_ROM_SIZE, Drive1541 } from "../src/index.ts";
 
 function makeRom(code: number[], resetAddress = 0xc000): Uint8Array {
@@ -55,5 +56,19 @@ describe("1541 驱动器骨架", () => {
   it("拒绝非 16KB 的 DOS ROM", () => {
     const drive = new Drive1541();
     expect(() => drive.loadRom(new Uint8Array(0x2000))).toThrow(/尺寸错误/);
+  });
+});
+
+
+describe("C64 与 1541 周期同步", () => {
+  it("每帧驱动器推进与 C64 相同的周期数", () => {
+    const roms: RomSet = {
+      kernal: new Uint8Array(0x2000),
+      basic: new Uint8Array(0x2000),
+      chargen: new Uint8Array(0x1000),
+    };
+    const c64 = new C64(roms);
+    for (let frame = 0; frame < 3; frame++) c64.runFrame();
+    expect(c64.drive.elapsedCycles).toBe(PAL.cyclesPerLine * PAL.linesPerFrame * 3);
   });
 });
