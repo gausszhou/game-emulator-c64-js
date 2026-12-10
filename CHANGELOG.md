@@ -36,6 +36,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - 末字节前注入 `$90` EOI 状态位，官方 KERNAL `LOAD"*",8` 已完成数据写入与收尾；严格 EOI 时序待做。
 - D64 目录首个 PRG 接入真实 TALK 发送器；新增 `C64.setDriveMode("trap"/"true")` 与 Web `Drive: Trap/True` 切换。
 - 新增 `C64.queueText()` 长命令自动分段；真驱动器模式自动发送 `LOAD"*",8,1`，按 PRG 头地址装载。
+- 存档持久化到 `localStorage`：TypedArray 编码/解码、损坏数据校验；刷新后可恢复。
 - 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
 
 **Web 宿主（`@gausszhou/c64-web`）**
@@ -49,7 +50,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 
 **测试**
 
-- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 102 个测试。
+- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 104 个测试。
 
 ### 已知限制
 

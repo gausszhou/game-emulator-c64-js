@@ -4,6 +4,7 @@ import { AudioOutput } from "./audio";
 import { Input } from "./input";
 import { loadDefaultRoms, parseDroppedFiles } from "./roms";
 import { Screen } from "./screen";
+import { loadStoredSnapshot, storeSnapshot } from "./save-state";
 import { VirtualKeyboard } from "./virtual-keyboard";
 
 const FRAME_MS = 1000 / PAL.frameHz;
@@ -126,11 +127,13 @@ function toggleFullscreen(): void {
 function saveState(): void {
   if (!c64) return;
   savedState = c64.snapshot();
-  setStatus("存档已保存到内存（当前会话）");
+  storeSnapshot(savedState);
+  setStatus("存档已保存（内存 + 本机 localStorage）");
 }
 
 function restoreState(): void {
   if (!c64) return;
+  if (!savedState) savedState = loadStoredSnapshot();
   if (!savedState) {
     setStatus("还没有可恢复的存档");
     return;
