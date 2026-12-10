@@ -100,3 +100,26 @@ describe("真实 KERNAL IEC 命令流", () => {
     },
   );
 });
+
+describe("真实 KERNAL TALK 数据通道", () => {
+  const webDir = new URL("../../../apps/web/public/roms/", import.meta.url);
+
+  it.skipIf(!hasOfficial)(
+    "官方 KERNAL 把 TALK 数据写入 $0801",
+    { timeout: 30_000 },
+    () => {
+      const c64 = new C64({
+        kernal: new Uint8Array(readFileSync(fileURLToPath(new URL("kernal.bin", OFFICIAL_DIR)))),
+        basic: new Uint8Array(readFileSync(fileURLToPath(new URL("basic.bin", OFFICIAL_DIR)))),
+        chargen: new Uint8Array(readFileSync(fileURLToPath(new URL("chargen_openroms.rom", webDir)))),
+      });
+      bootOfficial(c64);
+      // 前两字节是 PRG 装载地址 $0801；KERNAL 在 secondary 0 时忽略它并写到 BASIC 起始。
+      c64.driveIec.setTalkData(Uint8Array.from([0x01, 0x08, 0x0b, 0x08, 0x0a, 0x00]));
+      c64.queueKeyboard('LOAD"*",8\r');
+      for (let frame = 0; frame < 120; frame++) c64.runFrame();
+
+      expect(Array.from(c64.bus.ram.subarray(0x0801, 0x0805))).toEqual([0x0b, 0x08, 0x0a, 0x00]);
+    },
+  );
+});

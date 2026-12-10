@@ -32,6 +32,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - Web 宿主补齐 M7 控件：暂停/复位、1×/2×/4× 快进、FPS 面板、整数倍缩放、扫描线开关与全屏（F2/F3/F4/F11）。
 - 新增 `.crt` 支持：C64 CARTRIDGE/CHIP 解析、16K/8K 低/8K 高映射、CBM80 自动启动；Web 可拖入 CRT。
 - 新增内存存档/恢复：RAM、CPU、CIA、VIC、SID、处理器端口与帧计数；Web 提供 Save/Restore。
+- TALK 时序修正：启动拉低 CLK 满足 `EDCC`，末位保持 CLK 低等 DATA 应答；官方 KERNAL 已把字节写入 `$0801`。
 - 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
 
 **Web 宿主（`@gausszhou/c64-web`）**
@@ -45,7 +46,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 
 **测试**
 
-- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 100 个测试。
+- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 101 个测试。
 
 ### 已知限制
 

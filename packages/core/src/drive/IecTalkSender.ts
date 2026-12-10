@@ -14,13 +14,16 @@ export class IecTalkSender {
   private index = 0;
   private bit = 0;
   private timer = 0;
+  private eoiSent = false;
   private state:
     | "idle"
+    | "releaseClock"
     | "waitHigh"
     | "start"
     | "bitHigh"
     | "bitLow"
     | "waitLow"
+    | "eoiPause"
     | "eoi" = "idle";
 
   constructor(
@@ -41,10 +44,11 @@ export class IecTalkSender {
     this.data = data;
     this.index = 0;
     this.bit = 0;
+    this.eoiSent = false;
     this.setDataLow(false);
-    this.setClkLow(false);
-    this.state = "waitHigh";
-    this.timer = 20_000;
+    this.setClkLow(true);
+    this.state = "releaseClock";
+    this.timer = 100;
   }
 
   reset(): void {
@@ -59,21 +63,42 @@ export class IecTalkSender {
     this.timer -= cycles;
 
     switch (this.state) {
+      case "releaseClock":
+        // C64 的 EDCC 先等 CLK 低，再在 EE13 释放 CLK；这里释放让它继续。
+        this.setClkLow(false);
+        this.state = "waitHigh";
+        this.timer = 200_000;
+        break;
+
       case "waitHigh":
         if (this.dataHigh()) {
           this.state = "start";
           this.timer = 30;
-        } else if (this.timer <= 0) {
-          this.reset();
         }
         break;
 
       case "start":
+        // 末字节前先保持 DATA 低、CLK 高约 1ms，让 KERNAL 的超时路径置 EOI。
+        if (!this.eoiSent && this.index === this.data.length - 1) {
+          this.eoiSent = true;
+          this.setDataLow(true);
+          this.setClkLow(false);
+          this.state = "eoiPause";
+          this.timer = 2000;
+          break;
+        }
         // 拉低 CLK 表示开始新字节；C64 正在等待这个下降沿。
         this.setClkLow(true);
         this.setDataLow(false);
         this.state = "bitHigh";
-        this.timer = 60;
+        this.timer = 1000;
+        break;
+
+      case "eoiPause":
+        this.setDataLow(false);
+        this.setClkLow(true);
+        this.state = "bitHigh";
+        this.timer = 1000;
         break;
 
       case "bitHigh": {
@@ -88,7 +113,7 @@ export class IecTalkSender {
         this.setDataLow(((value >> this.bit) & 1) === 0);
         this.setClkLow(false);
         this.state = "bitLow";
-        this.timer = 40;
+        this.timer = 1000;
         break;
       }
 
@@ -101,20 +126,20 @@ export class IecTalkSender {
           this.state = "waitLow";
           this.timer = 5000;
           this.setDataLow(false);
-          this.setClkLow(false);
+          this.setClkLow(true);
         } else {
           this.state = "bitHigh";
-          this.timer = 40;
+          this.timer = 1000;
         }
         break;
 
       case "waitLow":
-        if (!this.dataHigh()) {
+        // 第 8 位后 CLK 必须保持低，C64 的 EE67 才能看到低电平并结束本字节。
+        if (!this.dataHigh() || this.timer <= 0) {
+          this.setClkLow(false);
+          this.setDataLow(false);
           this.state = "waitHigh";
-          this.timer = 5000;
-        } else if (this.timer <= 0) {
-          this.state = "waitHigh";
-          this.timer = 5000;
+          this.timer = 200_000;
         }
         break;
 

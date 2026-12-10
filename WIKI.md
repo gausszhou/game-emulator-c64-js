@@ -234,7 +234,9 @@ const samples = c64.sid.drainSamples();
 - 真实 KERNAL 验证：`LOAD"*",8` 能收到 `$28`（LISTEN 8）与 `$F0`（OPEN secondary）；未完成的字节由 ATN 释放复位。
 - OPEN secondary 后的字节按文件名/命令数据解析，直到 UNLISTEN。
 - 官方 KERNAL `LOAD"*",8` 完整命令序列 `$28 $F0 $3F $48 $60`（LISTEN/OPEN/UNLISTEN/TALK/secondary）已被驱动器端接收。
-- TALK 发送器：CLK 节拍、LSB 优先 DATA 位、字节间 gap 与 EOI 保持；每字节用 DATA 线握手（接收端拉低表示已收，释放表示可收下一字节），单字节帧已用模拟接收端验证。
+- TALK 发送器：CLK 节拍、LSB 优先 DATA 位；每字节用 DATA 线握手（接收端拉低表示已收，释放表示可收下一字节）。
+- 发送器启动时先拉低 CLK 满足 KERNAL `EDCC` 的结束等待，再释放；第 8 位后保持 CLK 低直到 C64 拉低 DATA。
+- 官方 KERNAL 已把 TALK 字节写入 `$0801`（`LOAD"*",8` secondary 0）；末字节 EOI 完成信号仍在调试。
 - TALK 启动改为 ATN 释放后的第一次 CIA2 写入，避免在 C64 进入接收例程前抢跑。
 - GCR：4→5 编码表、位流打包/解包；256 字节扇区编码为 320 字节。
 - 机械层：VIA2 PB0-1 步进相位、PB2 电机、PB3 LED、PB4 写保护；300 RPM 旋转累计。

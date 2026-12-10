@@ -69,9 +69,14 @@ export class DriveIec {
   /** C64 写入 CIA2 端口 A 后调用，推进字节接收。 */
   update(): void {
     const lines = this.bus.lines;
+    let startTalk = false;
     if (this.talkArmed) {
       this.talkArmed = false;
-      this.sender.start(this.talkData);
+      startTalk = true;
+      this.decoder.reset();
+      this.receiver.resetTransfer();
+      this.setDataLow(false);
+      this.setClockLow(false);
     }
     if (lines.atn) {
       // ATN 释放，命令流结束；若有 TALK 请求则开始发送。
@@ -98,14 +103,18 @@ export class DriveIec {
     }
     this.atn = lines.atn;
 
-    for (const byte of this.receiver.update()) {
-      this.received.push(byte);
-      const events = this.decoder.feed(byte);
-      this.events.push(...events);
-      for (const event of events) {
-        if (event.type === "talk") this.talkPending = true;
+    if (!this.sender.busy) {
+      for (const byte of this.receiver.update()) {
+        this.received.push(byte);
+        const events = this.decoder.feed(byte);
+        this.events.push(...events);
+        for (const event of events) {
+          if (event.type === "talk") this.talkPending = true;
+        }
       }
     }
+
+    if (startTalk) this.sender.start(this.talkData);
   }
 
   private setClockLow(low: boolean): void {
