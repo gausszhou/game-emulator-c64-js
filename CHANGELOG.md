@@ -35,6 +35,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - TALK 时序修正：启动拉低 CLK 满足 `EDCC`，末位保持 CLK 低等 DATA 应答。
 - 末字节前注入 `$90` EOI 状态位，官方 KERNAL `LOAD"*",8` 已完成数据写入与收尾；严格 EOI 时序待做。
 - D64 目录首个 PRG 接入真实 TALK 发送器；新增 `C64.setDriveMode("trap"/"true")` 与 Web `Drive: Trap/True` 切换。
+- 新增 `C64.queueText()` 长命令自动分段；真驱动器模式自动发送 `LOAD"*",8,1`，按 PRG 头地址装载。
 - 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
 
 **Web 宿主（`@gausszhou/c64-web`）**

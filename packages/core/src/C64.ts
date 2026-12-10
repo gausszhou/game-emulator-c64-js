@@ -49,6 +49,7 @@ export class C64 {
   private cartridgeImage: Cartridge | null = null;
   private loadTrapHits = 0;
   private trapMode: "trap" | "true" = "trap";
+  private pendingKeyboard = "";
 
   constructor(roms: RomSet) {
     validateRomSet(roms);
@@ -92,11 +93,13 @@ export class C64 {
     this.drive.reset();
     this.driveIec.reset();
     this.keyboard.clear();
+    this.pendingKeyboard = "";
     this.frameCount = 0;
   }
 
   /** 推进一帧，返回 RGBA 帧缓冲（384×272）。 */
   runFrame(): FrameBuffer {
+    this.pumpKeyboard();
     for (let line = 0; line < PAL.linesPerFrame; line++) {
       this.vic.beginLine(line);
 
@@ -258,6 +261,27 @@ export class C64 {
     this.bus.ram[0x01fc] = returnAddress & 0xff;
     this.bus.ram[0x01fd] = returnAddress >> 8;
     this.cpu.pc = program.entry;
+  }
+
+  /** 自动分段输入长命令：键盘缓冲只有 10 字节，前一段被取走后补下一段。 */
+  queueText(text: string): void {
+    if (this.pendingKeyboard.length > 0) {
+      this.pendingKeyboard += text;
+      return;
+    }
+    if (text.length <= 10) {
+      this.queueKeyboard(text);
+      return;
+    }
+    this.queueKeyboard(text.slice(0, 10));
+    this.pendingKeyboard = text.slice(10);
+  }
+
+  private pumpKeyboard(): void {
+    if (this.pendingKeyboard.length === 0 || this.bus.ram[0x0277] !== 0) return;
+    const chunk = this.pendingKeyboard.slice(0, 10);
+    this.pendingKeyboard = this.pendingKeyboard.slice(chunk.length);
+    this.queueKeyboard(chunk);
   }
 
   /** 往 KERNAL 键盘缓冲塞入文本（最多 10 字节）。 */

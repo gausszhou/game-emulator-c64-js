@@ -203,10 +203,8 @@ describe("真实驱动器模式", () => {
       c64.setDriveMode("true");
       c64.mountDisk(buildD64("TEST", 0xc000, ML_PAYLOAD));
 
-      // LOAD"TEST",8,1：secondary 1 使用文件头里的 $C000。
-      c64.queueKeyboard('LOAD"TEST');
-      for (let frame = 0; frame < 8; frame++) c64.runFrame();
-      c64.queueKeyboard('",8,1\r');
+      // LOAD"TEST",8,1：secondary 1 使用文件头里的 $C000；长命令自动分段。
+      c64.queueText('LOAD"TEST",8,1\r');
       for (let frame = 0; frame < 300; frame++) c64.runFrame();
 
       expect(Array.from(c64.bus.ram.subarray(0xc000, 0xc000 + ML_PAYLOAD.length))).toEqual(

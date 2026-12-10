@@ -159,6 +159,7 @@ const samples = c64.sid.drainSamples();
 | `c64.mountDisk(bytes)` | 挂载 D64，返回磁盘名与目录；之后 KERNAL `LOAD` 走陷阱或真实 TALK |
 | `c64.setDriveMode("trap" \| "true")` | 切换 LOAD 陷阱与真实 1541 IEC 路径 |
 | `c64.firstFileBytes()` | 真实 TALK 路径发送的目录首个 PRG（含装载地址） |
+| `c64.queueText(text)` | 超过 10 字节的键盘命令自动分段，等待上一段被取走 |
 | `c64.mountCartridge(bytes)` | 解析 CRT，映射 16K/8K 卡带；有 CBM80 签名时从 `$8000` 启动 |
 | `c64.ejectCartridge()` | 移除卡带映射 |
 | `c64.snapshot()` | 内存存档：RAM、CPU、CIA、VIC、SID、处理器端口与帧计数 |
@@ -240,7 +241,7 @@ const samples = c64.sid.drainSamples();
 - 发送器启动时先拉低 CLK 满足 KERNAL `EDCC` 的结束等待，再释放；第 8 位后保持 CLK 低直到 C64 拉低 DATA。
 - 官方 KERNAL 已把 TALK 字节写入 `$0801` 并完成 `LOAD` 收尾（`LOAD"*",8` secondary 0）。
 - 真实驱动器模式：D64 目录首个 PRG 通过 `IecTalkSender` 发送；`LOAD"*",8,1` 可按文件头地址装载。
-- Web 可切换 `Drive: Trap / True`；True 模式拖入 D64 会自动挂载并发送 `LOAD"*",8`。
+- Web 可切换 `Drive: Trap / True`；True 模式拖入 D64 会自动挂载并发送 `LOAD"*",8,1`，按文件头地址装载。
 - EOI 采用兼容层：末字节前往 `$90` 注入 bit6；严格的 DATA 低/CLK 高声控时序仍未实现。
 - TALK 启动改为 ATN 释放后的第一次 CIA2 写入，避免在 C64 进入接收例程前抢跑。
 - GCR：4→5 编码表、位流打包/解包；256 字节扇区编码为 320 字节。

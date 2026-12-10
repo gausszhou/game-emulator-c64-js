@@ -208,8 +208,8 @@ function applyImage(image: PendingImage): void {
     if (image.kind === "d64" && c64.driveMode === "true") {
       c64.ejectDisk();
       const disk = c64.mountDisk(image.bytes);
-      c64.queueKeyboard('LOAD"*",8\r');
-      setStatus(`真驱动器：已挂载 ${image.name}（${disk.name}），已发送 LOAD"*",8`);
+      c64.queueText('LOAD"*",8,1\r');
+      setStatus(`真驱动器：已挂载 ${image.name}（${disk.name}），已发送 LOAD"*",8,1`);
       return;
     }
     if (image.kind === "crt") {
