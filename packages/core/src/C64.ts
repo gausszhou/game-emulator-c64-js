@@ -48,6 +48,7 @@ export class C64 {
   private diskImage: D64Image | null = null;
   private cartridgeImage: Cartridge | null = null;
   private loadTrapHits = 0;
+  private trapMode: "trap" | "true" = "trap";
 
   constructor(roms: RomSet) {
     validateRomSet(roms);
@@ -76,7 +77,7 @@ export class C64 {
     this.driveIec = new DriveIec(this.iec, this.drive.via1, () => {
       // 兼容层：KERNAL 的串行超时在部分时序下不会置 EOI，这里在末字节前补状态位。
       this.bus.ram[0x90] = (this.bus.ram[0x90] ?? 0) | 0x40;
-    });
+    }, () => this.firstFileBytes());
     this.cia2.onPortAWrite = () => this.driveIec.update();
 
     this.reset();
@@ -101,7 +102,7 @@ export class C64 {
 
       let budget = PAL.cyclesPerLine;
       while (budget > 0) {
-        if (this.diskImage && this.cpu.pc === 0xffd5 && this.handleLoadTrap()) {
+        if (this.trapMode === "trap" && this.diskImage && this.cpu.pc === 0xffd5 && this.handleLoadTrap()) {
           continue;
         }
         if (!this.cpu.interruptDisable && (this.cia1.irq || this.vic.irq)) {
@@ -181,6 +182,22 @@ export class C64 {
 
   get mountedDisk(): D64Image | null {
     return this.diskImage;
+  }
+
+  get driveMode(): "trap" | "true" {
+    return this.trapMode;
+  }
+
+  setDriveMode(mode: "trap" | "true"): void {
+    this.trapMode = mode;
+  }
+
+  /** 真实 TALK 路径要发送的第一个 PRG 文件字节（含装载地址）。 */
+  firstFileBytes(): Uint8Array | null {
+    if (!this.diskImage) return null;
+    const entry = this.diskImage.listDirectory().find((item) => (item.type & 0x07) === 2);
+    if (!entry) return null;
+    return this.diskImage.readFile(entry);
   }
 
   get cartridge(): Cartridge | null {

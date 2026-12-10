@@ -1,5 +1,5 @@
 import "./style.css";
-import { C64, PAL, type C64Snapshot, type RomSet } from "@gausszhou/core";
+import { C64, PAL, type C64Snapshot, type DriveMode, type RomSet } from "@gausszhou/core";
 import { AudioOutput } from "./audio";
 import { Input } from "./input";
 import { loadDefaultRoms, parseDroppedFiles } from "./roms";
@@ -21,6 +21,7 @@ const romInput = requireElement<HTMLInputElement>("#rom-input");
 const vkToggle = requireElement<HTMLButtonElement>("#vk-toggle");
 const vkPanel = requireElement<HTMLElement>("#virtual-keyboard");
 const soundToggle = requireElement<HTMLButtonElement>("#sound-toggle");
+const driveToggle = requireElement<HTMLButtonElement>("#drive-toggle");
 const pauseToggle = requireElement<HTMLButtonElement>("#pause-toggle");
 const resetButton = requireElement<HTMLButtonElement>("#reset-button");
 const saveStateButton = requireElement<HTMLButtonElement>("#save-state");
@@ -42,6 +43,7 @@ let speed = 1;
 let perfFrames = 0;
 let perfSince = 0;
 let savedState: C64Snapshot | null = null;
+let preferredDriveMode: DriveMode = "trap";
 
 type ImageKind = "prg" | "d64" | "crt";
 
@@ -138,6 +140,18 @@ function restoreState(): void {
   setStatus("已恢复存档（驱动器与键盘状态不包含在存档内）");
 }
 
+function toggleDriveMode(): void {
+  if (!c64) return;
+  preferredDriveMode = c64.driveMode === "trap" ? "true" : "trap";
+  c64.setDriveMode(preferredDriveMode);
+  driveToggle.textContent = `Drive: ${preferredDriveMode === "trap" ? "Trap" : "True"}`;
+  setStatus(
+    preferredDriveMode === "trap"
+      ? "磁盘装载：KERNAL LOAD 陷阱（快速）"
+      : '磁盘装载：真实 1541 IEC（D64 自动 LOAD"*",8；多文件请手动 LOAD）',
+  );
+}
+
 function resetMachine(): void {
   if (!c64) return;
   c64.ejectDisk();
@@ -148,6 +162,7 @@ function resetMachine(): void {
   setPaused(false);
   speed = 1;
   speedToggle.textContent = "1×";
+  c64.setDriveMode(preferredDriveMode);
   setStatus("已复位到 BASIC");
 }
 
@@ -177,6 +192,7 @@ new VirtualKeyboard(vkPanel, handleMatrix);
 
 function boot(roms: RomSet, note: string): void {
   c64 = new C64(roms);
+  c64.setDriveMode(preferredDriveMode);
   if (audioStarted) c64.sid.setSampleRate(audioRate);
   paused = false;
   accumulator = 0;
@@ -189,6 +205,13 @@ function boot(roms: RomSet, note: string): void {
 function applyImage(image: PendingImage): void {
   if (!c64) return;
   try {
+    if (image.kind === "d64" && c64.driveMode === "true") {
+      c64.ejectDisk();
+      const disk = c64.mountDisk(image.bytes);
+      c64.queueKeyboard('LOAD"*",8\r');
+      setStatus(`真驱动器：已挂载 ${image.name}（${disk.name}），已发送 LOAD"*",8`);
+      return;
+    }
     if (image.kind === "crt") {
       c64.ejectDisk();
       const cartridge = c64.mountCartridge(image.bytes);
@@ -324,6 +347,7 @@ romInput.addEventListener("change", () => {
 });
 
 pauseToggle.addEventListener("click", togglePause);
+driveToggle.addEventListener("click", toggleDriveMode);
 resetButton.addEventListener("click", resetMachine);
 saveStateButton.addEventListener("click", saveState);
 restoreStateButton.addEventListener("click", restoreState);

@@ -16,6 +16,7 @@ export { IecCommandDecoder } from "./drive/IecCommand";
 export type { IecCommandEvent } from "./drive/IecCommand";
 export { DriveIec } from "./drive/DriveIec";
 export { IecTalkSender } from "./drive/IecTalkSender";
+export type { DriveMode } from "./types";
 export { DRIVE_CYCLES_PER_REVOLUTION, DRIVE_RPM, DRIVE_TRACKS, DriveMechanics } from "./drive/DriveMechanics";
 export { GCR_DECODE, GCR_ENCODE, decodeBytes, decodeNibbles, encodeBytes, encodeNibbles } from "./drive/gcr";
 export { SECTOR_BLOCK_BYTES, encodeSector, encodeTrack } from "./drive/track";

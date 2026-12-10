@@ -27,3 +27,6 @@ export interface RomSet {
   /** 字符点阵，$D000-$DFFF，4096 字节 */
   chargen: Uint8Array;
 }
+
+/** 磁盘装载模式：KERNAL LOAD 陷阱，或真实 IEC TALK。 */
+export type DriveMode = "trap" | "true";

@@ -34,6 +34,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - 新增内存存档/恢复：RAM、CPU、CIA、VIC、SID、处理器端口与帧计数；Web 提供 Save/Restore。
 - TALK 时序修正：启动拉低 CLK 满足 `EDCC`，末位保持 CLK 低等 DATA 应答。
 - 末字节前注入 `$90` EOI 状态位，官方 KERNAL `LOAD"*",8` 已完成数据写入与收尾；严格 EOI 时序待做。
+- D64 目录首个 PRG 接入真实 TALK 发送器；新增 `C64.setDriveMode("trap"/"true")` 与 Web `Drive: Trap/True` 切换。
 - 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
 
 **Web 宿主（`@gausszhou/c64-web`）**
@@ -47,7 +48,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 
 **测试**
 
-- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 101 个测试。
+- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 102 个测试。
 
 ### 已知限制
 

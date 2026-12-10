@@ -16,6 +16,7 @@ export class DriveIec {
 
   private readonly receiver: IecByteReceiver;
   private readonly sender: IecTalkSender;
+  private readonly talkDataProvider: (() => Uint8Array | null) | null;
   private readonly bus: IecBus;
   private readonly via1: VIA6522;
   private atn = true;
@@ -24,8 +25,14 @@ export class DriveIec {
   private talkPending = false;
   private talkArmed = false;
 
-  constructor(bus: IecBus, via1: VIA6522, onEoi: () => void = () => {}) {
+  constructor(
+    bus: IecBus,
+    via1: VIA6522,
+    onEoi: () => void = () => {},
+    talkDataProvider: (() => Uint8Array | null) | null = null,
+  ) {
     this.bus = bus;
+    this.talkDataProvider = talkDataProvider;
     this.via1 = via1;
     this.receiver = new IecByteReceiver(
       () => this.bus.lines,
@@ -115,7 +122,11 @@ export class DriveIec {
       }
     }
 
-    if (startTalk) this.sender.start(this.talkData);
+    if (startTalk) {
+      const provided = this.talkDataProvider?.();
+      if (provided) this.talkData = provided;
+      this.sender.start(this.talkData);
+    }
   }
 
   private setClockLow(low: boolean): void {

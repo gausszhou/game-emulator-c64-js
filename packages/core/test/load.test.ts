@@ -192,3 +192,27 @@ describe("装载与启动", () => {
     },
   );
 });
+
+describe("真实驱动器模式", () => {
+  it.skipIf(officialRoms === null)(
+    "真实 TALK 从 D64 装载到文件头地址",
+    { timeout: 60_000 },
+    () => {
+      const c64 = new C64(officialRoms!);
+      boot(c64);
+      c64.setDriveMode("true");
+      c64.mountDisk(buildD64("TEST", 0xc000, ML_PAYLOAD));
+
+      // LOAD"TEST",8,1：secondary 1 使用文件头里的 $C000。
+      c64.queueKeyboard('LOAD"TEST');
+      for (let frame = 0; frame < 8; frame++) c64.runFrame();
+      c64.queueKeyboard('",8,1\r');
+      for (let frame = 0; frame < 300; frame++) c64.runFrame();
+
+      expect(Array.from(c64.bus.ram.subarray(0xc000, 0xc000 + ML_PAYLOAD.length))).toEqual(
+        ML_PAYLOAD,
+      );
+      expect(c64.cpu.pc < 0xee00 || c64.cpu.pc > 0xeeff).toBe(true);
+    },
+  );
+});
