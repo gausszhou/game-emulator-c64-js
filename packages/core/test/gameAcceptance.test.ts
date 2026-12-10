@@ -6,10 +6,12 @@ import { C64, type RomSet } from "../src/index.ts";
 const WEB_ROM_DIR = new URL("../../../apps/web/public/roms/", import.meta.url);
 const OFFICIAL_DIR = new URL("../../../.tmp/c64rom/", import.meta.url);
 const GAME_PATH = fileURLToPath(new URL("../../../.tmp/games/100box.prg", import.meta.url));
+const MARKANOID_PATH = fileURLToPath(new URL("../../../.tmp/games/markanoid.prg", import.meta.url));
 const hasOfficial =
   existsSync(fileURLToPath(new URL("kernal.bin", OFFICIAL_DIR))) &&
   existsSync(fileURLToPath(new URL("basic.bin", OFFICIAL_DIR))) &&
   existsSync(GAME_PATH);
+const hasMarkanoid = hasOfficial && existsSync(MARKANOID_PATH);
 
 const SCREEN_TEXT = "@ABCDEFGHIJKLMNOPQRSTUVWXYZ[£]↑← !\"#$%&'()*+,-./0123456789:;<=>?";
 
@@ -120,6 +122,35 @@ describe("真驱动器装载并运行", () => {
       for (let frame = 0; frame < 3600; frame++) c64.runFrame();
 
       expect(screenText(c64)).toContain("$100 BOX");
+    },
+  );
+});
+
+
+describe("图形游戏验收", () => {
+  it.skipIf(!hasMarkanoid)(
+    "MARKANOID 位图关卡可渲染",
+    { timeout: 30_000 },
+    () => {
+      const roms: RomSet = {
+        kernal: new Uint8Array(readFileSync(fileURLToPath(new URL("kernal.bin", OFFICIAL_DIR)))),
+        basic: new Uint8Array(readFileSync(fileURLToPath(new URL("basic.bin", OFFICIAL_DIR)))),
+        chargen: new Uint8Array(readFileSync(fileURLToPath(new URL("chargen_openroms.rom", WEB_ROM_DIR)))),
+      };
+      const c64 = new C64(roms);
+      for (let frame = 0; frame < 400; frame++) c64.runFrame();
+      c64.startProgram(c64.loadPrg(new Uint8Array(readFileSync(MARKANOID_PATH))));
+      let frame: Uint8ClampedArray | null = null;
+      for (let index = 0; index < 300; index++) frame = c64.runFrame();
+
+      const colors = new Set<number>();
+      for (let index = 0; index < frame!.length; index += 4) {
+        colors.add((frame![index]! << 16) | (frame![index + 1]! << 8) | frame![index + 2]!);
+      }
+      // 多色位图关卡至少出现 5 种颜色，纯文本模式达不到。
+      expect(colors.size).toBeGreaterThan(5);
+      expect(c64.cpu.pc).toBeGreaterThan(0x0801);
+      expect(c64.cpu.pc).toBeLessThan(0xd000);
     },
   );
 });

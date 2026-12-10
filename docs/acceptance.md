@@ -33,6 +33,17 @@
 | 观察 | 标题、说明与 `PRESS 'SPACEBAR'` 正常显示，PC 进入游戏代码 |
 | 结果 | ✅ 通过 |
 
+## 2026-12-10 · MARKANOID
+
+| 项 | 内容 |
+|---|---|
+| 程序 | MARKANOID（public-domain homebrew） |
+| 来源 | [retrobrews/c64-games](https://github.com/retrobrews/c64-games) |
+| 类型 | 多色位图关卡 + 文字 HUD |
+| 路径 | 陷阱装载 `.prg` → `RUN` |
+| 观察 | 砖块图案、边框、SCORE/HIGHSCORE、PRESS FIRE 均正常渲染；≥5 种颜色 |
+| 结果 | ✅ 通过 |
+
 ## 待验收
 
 - Boulder Dash
