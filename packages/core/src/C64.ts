@@ -78,7 +78,7 @@ export class C64 {
 
     this.driveIec = new DriveIec(this.iec, this.drive.via1, () => {
       // 兼容层：KERNAL 的串行超时在部分时序下不会置 EOI，这里在末字节前补状态位。
-      this.bus.ram[0x90] = 0x40;
+      this.cia1.raiseTimerB();
       this.bus.serialStatusMask = true;
       this.eoiStatusFrames = 100;
     }, () => this.firstFileBytes());
@@ -209,9 +209,17 @@ export class C64 {
   firstFileBytes(): Uint8Array | null {
     if (!this.diskImage) return null;
     const name = this.currentFilename();
-    if (name === "$") return this.directoryFileBytes();
-    const entry = this.diskImage.find(name);
-    return entry ? this.diskImage.readFile(entry) : null;
+    const data = name === "$"
+      ? this.directoryFileBytes()
+      : (() => {
+          const entry = this.diskImage!.find(name);
+          return entry ? this.diskImage!.readFile(entry) : null;
+        })();
+    if (!data) return null;
+    // KERNAL 在 EOI 时会写一个 $80 标记；追加哨兵字节保护最后一个真实字节。
+    const withSentinel = new Uint8Array(data.length + 1);
+    withSentinel.set(data);
+    return withSentinel;
   }
 
   /** 从 KERNAL 的 $B7/$BB/$BC 读取当前文件名，失败时回退到 "*"。 */

@@ -60,6 +60,10 @@ export class CIA6526 {
     return (this.irqFlags & this.irqMask & 0x1f) !== 0;
   }
 
+  raiseTimerB(): void {
+    this.irqFlags |= 0x02;
+  }
+
   snapshot(): CIASnapshot {
     return {
       registers: this.registers.slice(),

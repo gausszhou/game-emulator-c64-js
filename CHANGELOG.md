@@ -51,6 +51,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - 验证真驱动器目录 LIST，以及 MARKANOID 经真实 1541 启动到位图关卡。
 - 增加 CIA Timer A/B 独立测试；严格 EOI 仍受 KERNAL IRQ 清 ICR 影响。
 - 记录 Timer B 标志注入导致末字节错位的实验结论。
+- 改为 Timer B ICR + 文件末尾哨兵字节触发 KERNAL 官方 EOI，移除直接写 `$90`。
 - 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
 
 **Web 宿主（`@gausszhou/c64-web`）**
@@ -64,7 +65,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 
 **测试**
 
-- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 116 个测试。
+- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 117 个测试。
 
 ### 已知限制
 

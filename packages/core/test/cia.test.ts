@@ -27,3 +27,11 @@ describe("CIA 定时器", () => {
     expect(flags & 0x02).toBe(0x02);
   });
 });
+
+describe("串行 EOI 支持", () => {
+  it("raiseTimerB 置 ICR bit1 供 KERNAL 超时路径读取", () => {
+    const cia = new CIA6526();
+    cia.raiseTimerB();
+    expect(cia.read(0x0d) & 0x02).toBe(0x02);
+  });
+});

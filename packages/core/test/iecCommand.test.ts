@@ -115,7 +115,7 @@ describe("真实 KERNAL TALK 数据通道", () => {
       });
       bootOfficial(c64);
       // 前两字节是 PRG 装载地址 $0801；KERNAL 在 secondary 0 时忽略它并写到 BASIC 起始。
-      c64.driveIec.setTalkData(Uint8Array.from([0x01, 0x08, 0x0b, 0x08, 0x0a, 0x00]));
+      c64.driveIec.setTalkData(Uint8Array.from([0x01, 0x08, 0x0b, 0x08, 0x0a, 0x00, 0x00]));
       c64.queueKeyboard('LOAD"*",8\r');
       for (let frame = 0; frame < 200; frame++) c64.runFrame();
 

@@ -459,6 +459,7 @@ GitHub Actions：
 
 ## 严格 EOI 调查
 
-KERNAL `EE13` 依靠 CIA1 Timer B 超时置 EOI。Timer B 本身已通过独立测试，但 IRQ 处理会读走 ICR 标志；关闭 `$90` 注入后 C64 会停在串行等待循环。当前仍保留 EOI 状态兼容层。
-- 进一步实验：直接在末字节前抬高 CIA1 Timer B 的 ICR bit1，KERNAL 会自己置 `$90 = $40`，但末字节会被读成 `$80`（位序错位）；加回 `$90` 注入也无法修正。
-- 结论：严格 EOI 不能只靠“伪造 Timer B 标志”，需要让 C64 的实际 Timer B 在正确相位超时，或调整 TALK 末字节时序。
+KERNAL `EE13` 依靠 CIA1 Timer B 超时置 EOI。Timer B 本身已通过独立测试，但 IRQ 处理会读走 ICR 标志；关闭 `$90` 注入后 C64 会停在串行等待循环。当前改为：末字节前抬高 CIA1 Timer B 的 ICR bit1，由 KERNAL 超时路径自己置 EOI；文件末尾追加一个哨兵字节，避免 KERNAL 写入的 `$80` 标记覆盖最后一个真实字节。
+- 这不是真实声控时序，而是用模拟的 Timer B 标志走 KERNAL 官方 EOI 分支；直接写 `$90` 的兼容层已移除。
+- 进一步实验：直接抬高 Timer B 的 ICR bit1 会让 KERNAL 自己置 EOI，但 KERNAL 会在数据末尾写一个 `$80` 标记；追加哨兵字节后真实数据不再被覆盖。
+- 结论：当前用“Timer B 标志 + 哨兵字节”走官方 EOI 分支；仍不是实际 1ms 声控超时。
