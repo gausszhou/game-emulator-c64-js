@@ -15,6 +15,12 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - **KERNAL `LOAD` 陷阱**：在 `$FFD5` 拦截 `LOAD"NAME",8`，从挂载的 D64 取文件、伪造 `$AE/$AF`、X/Y、`$90` 与进位返回；`LOAD"$",8` 构造目录 BASIC 程序并自动 `LIST`，不需要驱动 ROM。
 - 新增 `loadTrapCount` 诊断计数。
 
+**M6 驱动器骨架**
+
+- `Drive1541` 接入独立 6510 CPU、2KB RAM、两个 6522 VIA 与 16KB DOS ROM；复位向量、地址译码和按周期推进已实现。
+- `VIA6522` 补齐端口 DDR/锁存/输入回调与 T1/T2 定时器、IFR/IER/IRQ。
+- 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
+
 **Web 宿主（`@gausszhou/c64-web`）**
 
 - 拖放 / 文件选择支持 `.prg` 与 `.d64`：非 `READY.` 状态会先复位并等待启动完成，再注入并运行；状态栏显示装载地址与启动方式。
@@ -26,7 +32,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 
 **测试**
 
-- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 59 个测试。
+- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 66 个测试。
 
 ### 已知限制
 

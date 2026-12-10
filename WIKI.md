@@ -152,7 +152,7 @@ const samples = c64.sid.drainSamples();
 | `c64.sid` | SID；`drainSamples()`、`setSampleRate()` |
 | `c64.cia1` / `cia2` | 定时器与端口 |
 | `c64.keyboard` | 键盘矩阵 |
-| `c64.drive` | 1541 占位，当前只累计周期 |
+| `c64.drive` | 1541 子系统；`cpu`、`ram`、`via1`、`via2`、`loadRom()`、`tick()` |
 | `c64.frames` / `c64.interrupts` | 诊断计数 |
 | `c64.loadPrg(bytes)` | 解析 PRG、写入内存并设置 BASIC 指针，返回 `PrgImage` |
 | `c64.mountDisk(bytes)` | 挂载 D64，返回磁盘名与目录；之后 KERNAL `LOAD` 走陷阱 |
@@ -221,7 +221,9 @@ const samples = c64.sid.drainSamples();
 ### VIA 6522 与 1541
 
 - `VIA6522` 目前是驱动器/扩展用的骨架。
-- `Drive1541` 当前只累计周期；M5 用 KERNAL `LOAD` 陷阱装载 `.d64`，M6 再换成真驱动器（独立 6510 + 两个 6522 + 16KB DOS ROM + IEC 位时序）。两条路径的取舍见 [ADR-0003](./docs/adr/0003-true-drive-with-trap-fallback.md)。
+- `Drive1541` 已有独立 6510、2KB RAM、两个 6522（端口与 T1/T2 定时器）与 16KB DOS ROM 装载；未装载 ROM 时只累计周期。
+- 地址译码：`$0000-$07FF` RAM、`$1800-$180F` VIA1、`$1C00-$1C0F` VIA2、`$C000-$FFFF` DOS ROM。
+- M6 尚未接入 IEC 位时序、GCR 与磁头旋转；当前装载仍走 M5 的 KERNAL `LOAD` 陷阱。两条路径的取舍见 [ADR-0003](./docs/adr/0003-true-drive-with-trap-fallback.md)。
 
 ## 内存映射
 
@@ -393,7 +395,7 @@ GitHub Actions：
 - 只保证 PAL；NTSC 参数未验证。
 - VIC 非 cycle-exact：badline 不抢 CPU 周期，精灵 DMA 竞争与边框技巧未建模；ECM 与位图的非法组合按位图近似。
 - SID 的 ADSR 为线性近似，ring mod / sync、滤波器未按 VICE / 6581 校准；未做真实录音 A/B。
-- 1541 只有骨架；M5 的装载是「直接注入 + KERNAL `LOAD` 陷阱」，不是真驱动器，fastloader 不工作。
+- 1541 已有 CPU/RAM/VIA/ROM 骨架，但尚未接 IEC 位时序、GCR 与磁头旋转；装载仍是「直接注入 + KERNAL `LOAD` 陷阱」，fastloader 不工作。
 - `.crt` 卡带映像未实现；`.d64` 只读，不支持写回、GCR 校验与 40 轨以外的扩展格式。
 - `.d64` 自动装载固定取目录第一个 PRG；多文件磁盘需要手动 `LOAD`。
 - 未实现未公开指令、磁带、打印机、RS-232、多 SID。
@@ -405,7 +407,7 @@ GitHub Actions：
 |---|---|---|
 | M0–M4 | 骨架、启动、键盘、图形、SID | ✅ |
 | M5 | `.prg` / `.d64` 装载，KERNAL `LOAD` 陷阱 | ✅ |
-| M6 | 真 1541（IEC 位时序、GCR） | ⬜ |
+| M6 | 真 1541（IEC 位时序、GCR） | 🚧 |
 | M7 | 暂停/重置/快进/存档、性能面板、全屏 | ⬜ |
 
 细节与验收标准见 [ROADMAP.md](./ROADMAP.md)。

@@ -1,21 +1,113 @@
+import { CPU6510, type CpuBus } from "../cpu/CPU6510";
+import { VIA6522 } from "../via/VIA6522";
+
+export const DRIVE_ROM_SIZE = 0x4000;
+export const DRIVE_RAM_SIZE = 0x0800;
+
 /**
- * 1541 软驱。
+ * 1541 软驱：独立 6510（1MHz）、2KB RAM、两个 6522 VIA 与 16KB DOS ROM。
  *
- * M0 只有空壳；M5 通过 KERNAL 陷阱处理 .d64，M6 换成真驱动器
- * （第二颗 6510 + 两个 6522 + 16KB DOS ROM + GCR/磁头时序）。
+ * 地址译码（1541 侧）：
+ *   $0000-$07FF  RAM
+ *   $1800-$180F  VIA1（磁头/步进电机）
+ *   $1C00-$1C0F  VIA2（IEC 总线）
+ *   $C000-$FFFF  DOS ROM（未装载时读 $FF）
+ *
+ * M6 当前只完成 CPU / RAM / VIA / ROM 骨架；IEC 位时序、GCR 与磁头旋转
+ * 在后续步骤接入。未装载 DOS ROM 时 `tick()` 只累计周期，不执行 CPU。
  */
 export class Drive1541 {
+  readonly cpu = new CPU6510();
+  readonly ram = new Uint8Array(DRIVE_RAM_SIZE);
+  readonly via1 = new VIA6522();
+  readonly via2 = new VIA6522();
+
+  private readonly rom = new Uint8Array(DRIVE_ROM_SIZE);
+  private romLoaded = false;
   private cycles = 0;
+  private readonly bus: CpuBus;
 
-  reset(): void {
-    this.cycles = 0;
-  }
-
-  tick(cycles: number): void {
-    this.cycles += cycles;
+  constructor() {
+    this.bus = {
+      read: (address) => this.read(address),
+      write: (address, value) => this.write(address, value),
+    };
+    this.reset();
   }
 
   get elapsedCycles(): number {
     return this.cycles;
+  }
+
+  get hasRom(): boolean {
+    return this.romLoaded;
+  }
+
+  reset(): void {
+    this.cycles = 0;
+    this.ram.fill(0);
+    this.via1.reset();
+    this.via2.reset();
+    this.cpu.reset(this.bus);
+  }
+
+  /** 装载 16KB 1541 DOS ROM；之后 reset() 会从 ROM 的复位向量启动。 */
+  loadRom(rom: Uint8Array): void {
+    if (rom.length !== DRIVE_ROM_SIZE) {
+      throw new Error(`1541 DOS ROM 尺寸错误：期望 ${DRIVE_ROM_SIZE} 字节，实际 ${rom.length} 字节`);
+    }
+    this.rom.set(rom);
+    this.romLoaded = true;
+    this.reset();
+  }
+
+  ejectRom(): void {
+    this.rom.fill(0);
+    this.romLoaded = false;
+    this.reset();
+  }
+
+  tick(cycles: number): void {
+    this.cycles += cycles;
+    if (!this.romLoaded) return;
+
+    let budget = cycles;
+    while (budget > 0) {
+      let used: number;
+      if (!this.cpu.interruptDisable && (this.via1.irq || this.via2.irq)) {
+        used = this.cpu.irq(this.bus);
+      } else {
+        used = this.cpu.step(this.bus);
+      }
+      if (used <= 0) break;
+      this.via1.tick(used);
+      this.via2.tick(used);
+      budget -= used;
+    }
+  }
+
+  read(address: number): number {
+    const addr = address & 0xffff;
+    if (addr < DRIVE_RAM_SIZE) return this.ram[addr]!;
+    if (addr >= 0xc000) return this.romLoaded ? this.rom[addr - 0xc000]! : 0xff;
+    if ((addr & 0xfff0) === 0x1800) return this.via1.read(addr & 0x0f);
+    if ((addr & 0xfff0) === 0x1c00) return this.via2.read(addr & 0x0f);
+    return 0xff;
+  }
+
+  write(address: number, value: number): void {
+    const addr = address & 0xffff;
+    const byte = value & 0xff;
+    if (addr < DRIVE_RAM_SIZE) {
+      this.ram[addr] = byte;
+      return;
+    }
+    if ((addr & 0xfff0) === 0x1800) {
+      this.via1.write(addr & 0x0f, byte);
+      return;
+    }
+    if ((addr & 0xfff0) === 0x1c00) {
+      this.via2.write(addr & 0x0f, byte);
+    }
   }
 }

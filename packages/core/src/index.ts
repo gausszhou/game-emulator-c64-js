@@ -5,7 +5,7 @@ export { CPU6510 } from "./cpu/CPU6510";
 export type { CpuBus } from "./cpu/CPU6510";
 export type { Instruction, Mode, Mnemonic } from "./cpu/opcodes";
 export { CIA6526 } from "./cia/CIA6526";
-export { Drive1541 } from "./drive/Drive1541";
+export { DRIVE_RAM_SIZE, DRIVE_ROM_SIZE, Drive1541 } from "./drive/Drive1541";
 export { Keyboard } from "./device/Keyboard";
 export {
   COMMODORE,
