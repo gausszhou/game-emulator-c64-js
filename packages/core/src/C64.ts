@@ -5,6 +5,7 @@ import { Keyboard } from "./device/Keyboard";
 import { Drive1541 } from "./drive/Drive1541";
 import { IecBus } from "./drive/IecBus";
 import { DriveIec } from "./drive/DriveIec";
+import { Cartridge, parseCrt } from "./cart/Cartridge";
 import { D64Image, petsciiToAscii, type D64Entry } from "./load/d64";
 import { parsePrg, type PrgImage } from "./load/prg";
 import { validateRomSet } from "./rom/ROM";
@@ -33,6 +34,7 @@ export class C64 {
   private frameCount = 0;
   private irqCount = 0;
   private diskImage: D64Image | null = null;
+  private cartridgeImage: Cartridge | null = null;
   private loadTrapHits = 0;
 
   constructor(roms: RomSet) {
@@ -123,6 +125,28 @@ export class C64 {
 
   get mountedDisk(): D64Image | null {
     return this.diskImage;
+  }
+
+  get cartridge(): Cartridge | null {
+    return this.cartridgeImage;
+  }
+
+  /** 挂载 .crt；复位后由卡带 autostart 入口启动。 */
+  mountCartridge(bytes: Uint8Array): Cartridge {
+    const cartridge = new Cartridge(parseCrt(bytes));
+    this.cartridgeImage = cartridge;
+    this.bus.cartridge = cartridge;
+    this.reset();
+    if (cartridge.autostart) {
+      this.cpu.pc = cartridge.entry;
+      this.cpu.sp = 0xfd;
+    }
+    return cartridge;
+  }
+
+  ejectCartridge(): void {
+    this.cartridgeImage = null;
+    this.bus.cartridge = null;
   }
 
   /** 挂载 D64 映像；后续 KERNAL LOAD 会走陷阱，不再需要驱动 ROM。 */

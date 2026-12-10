@@ -157,6 +157,8 @@ const samples = c64.sid.drainSamples();
 | `c64.frames` / `c64.interrupts` | 诊断计数 |
 | `c64.loadPrg(bytes)` | 解析 PRG、写入内存并设置 BASIC 指针，返回 `PrgImage` |
 | `c64.mountDisk(bytes)` | 挂载 D64，返回磁盘名与目录；之后 KERNAL `LOAD` 走陷阱 |
+| `c64.mountCartridge(bytes)` | 解析 CRT，映射 16K/8K 卡带；有 CBM80 签名时从 `$8000` 启动 |
+| `c64.ejectCartridge()` | 移除卡带映射 |
 | `c64.loadFirstFile()` | 装载磁盘目录中的第一个 PRG |
 | `c64.startProgram(program)` | BASIC 程序排队 `RUN`，机器码程序跳入口并保留返回 BASIC 的栈帧 |
 | `c64.queueKeyboard(text)` | 向 KERNAL 键盘缓冲注入文本（最多 10 字节） |
@@ -313,7 +315,7 @@ make -C .tmp/c64rom                 # 需要 cc65 工具链
 - 拖放与文件选择共用 `handleFiles()`：三块 ROM 齐全则重建 `C64`；否则进入映像路径。
 - `.prg`：若当前不在 `READY.` 先复位并等到 `READY.`，然后 `loadPrg()` 注入；BASIC 程序排队 `RUN`，机器码程序跳到装载地址。
 - `.d64`：`D64Image` 只读解析目录链与文件链，自动装载目录中的第一个 PRG；同时挂载磁盘，KERNAL `LOAD"NAME",8` / `LOAD"$",8` 由 `$FFD5` 陷阱接管，`LOAD"$"` 会构造目录 BASIC 程序并自动 `LIST`。
-- `.crt` 尚未支持（M5 的 P2 项）。
+- `.crt`：支持 C64 CARTRIDGE 头部与 CHIP 包；16K（GAME=0/EXROM=0）、8K 低（GAME=0）、8K 高（EXROM=0）映射；带 `CBM80` 签名时从 `$8000` 启动。多 bank/特殊硬件类型尚未切换。
 - 拖放时会显示全屏提示层，`dragleave` 到窗口外才收起；错误（格式、目录为空、装载地址异常）显示在状态栏。
 
 ![D64 自动装载](./docs/assets/m5-d64.png)
@@ -410,7 +412,7 @@ GitHub Actions：
 - VIC 非 cycle-exact：badline 不抢 CPU 周期，精灵 DMA 竞争与边框技巧未建模；ECM 与位图的非法组合按位图近似。
 - SID 的 ADSR 为线性近似，ring mod / sync、滤波器未按 VICE / 6581 校准；未做真实录音 A/B。
 - 1541 已有 CPU/RAM/VIA/ROM 骨架与 IEC 电气层，但尚无字节级 IEC 协议、GCR 与磁头旋转；装载仍是「直接注入 + KERNAL `LOAD` 陷阱」，fastloader 不工作。
-- `.crt` 卡带映像未实现；`.d64` 只读，不支持写回、GCR 校验与 40 轨以外的扩展格式。
+- `.crt` 仅支持标准 ROM bank 0，不支持 EasyFlash 等 bank 切换硬件；`.d64` 只读，不支持写回、GCR 校验与 40 轨以外的扩展格式。
 - `.d64` 自动装载固定取目录第一个 PRG；多文件磁盘需要手动 `LOAD`。
 - 未实现未公开指令、磁带、打印机、RS-232、多 SID。
 - 浏览器需要 AudioWorklet 与 Canvas 2D；不支持的环境只能静音运行。

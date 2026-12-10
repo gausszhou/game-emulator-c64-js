@@ -6,6 +6,8 @@ export type { CpuBus } from "./cpu/CPU6510";
 export type { Instruction, Mode, Mnemonic } from "./cpu/opcodes";
 export { CIA6526 } from "./cia/CIA6526";
 export { DRIVE_RAM_SIZE, DRIVE_ROM_SIZE, Drive1541 } from "./drive/Drive1541";
+export { Cartridge, parseCrt } from "./cart/Cartridge";
+export type { CrtChip, CrtImage } from "./cart/Cartridge";
 export { IecBus } from "./drive/IecBus";
 export { IecByteReceiver } from "./drive/IecProtocol";
 export { IecCommandDecoder } from "./drive/IecCommand";

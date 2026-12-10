@@ -1,3 +1,4 @@
+import type { Cartridge } from "../cart/Cartridge";
 import type { RomSet } from "../types";
 
 /** 挂在 $D000-$DFFF 上的 I/O 设备（VIC-II、SID、CIA1、CIA2）。 */
@@ -25,8 +26,9 @@ export interface BusDevices {
 export class Bus {
   readonly ram = new Uint8Array(0x10000);
 
-  private readonly devices: BusDevices;
+  readonly devices: BusDevices;
   private readonly roms: RomSet;
+  cartridge: Cartridge | null = null;
   private portDirection = 0x2f;
   private portData = 0x37;
 
@@ -58,6 +60,11 @@ export class Bus {
     if (addr < 0x0002) {
       if (addr === 0x0000) return this.portDirection;
       return this.processorPort;
+    }
+
+    if (this.cartridge) {
+      const mapped = this.cartridge.read(addr);
+      if (mapped !== null) return mapped;
     }
 
     if (addr >= 0xa000 && addr <= 0xbfff && this.loram && this.hiram) {

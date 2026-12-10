@@ -163,6 +163,7 @@ src/
   drive/IecBus.ts        IEC ATN/CLK/DATA 开集电极总线
   drive/IecProtocol.ts   IEC 字节接收
   drive/IecCommand.ts    ATN 命令解析
+  cart/Cartridge.ts      CRT 解析与卡带映射
   drive/DriveIec.ts      驱动器侧 IEC 端点
   drive/IecTalkSender.ts TALK 字节发送器
   drive/gcr.ts           4→5 GCR 编解码

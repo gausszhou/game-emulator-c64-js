@@ -40,7 +40,7 @@ let speed = 1;
 let perfFrames = 0;
 let perfSince = 0;
 
-type ImageKind = "prg" | "d64";
+type ImageKind = "prg" | "d64" | "crt";
 
 interface PendingImage {
   name: string;
@@ -121,6 +121,7 @@ function toggleFullscreen(): void {
 function resetMachine(): void {
   if (!c64) return;
   c64.ejectDisk();
+  c64.ejectCartridge();
   c64.reset();
   pendingImage = null;
   awaitingReady = false;
@@ -167,6 +168,14 @@ function boot(roms: RomSet, note: string): void {
 function applyImage(image: PendingImage): void {
   if (!c64) return;
   try {
+    if (image.kind === "crt") {
+      c64.ejectDisk();
+      const cartridge = c64.mountCartridge(image.bytes);
+      const entry = cartridge.autostart ? "已从 $8000 启动" : "已映射到卡带地址";
+      setStatus(`已装载卡带 ${image.name}（${entry}）`);
+      return;
+    }
+    c64.ejectCartridge();
     c64.ejectDisk();
     let program;
     if (image.kind === "prg") {
@@ -188,8 +197,8 @@ function applyImage(image: PendingImage): void {
 
 async function queueImage(file: File): Promise<void> {
   const extension = file.name.split(".").pop()?.toLowerCase();
-  if (extension !== "prg" && extension !== "d64") {
-    setStatus(`暂不支持 ${file.name}（M5 支持 .prg / .d64）`);
+  if (extension !== "prg" && extension !== "d64" && extension !== "crt") {
+    setStatus(`暂不支持 ${file.name}（支持 .prg / .d64 / .crt）`);
     return;
   }
   if (!c64) {
@@ -199,6 +208,11 @@ async function queueImage(file: File): Promise<void> {
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   const image: PendingImage = { name: file.name, kind: extension, bytes };
+
+  if (extension === "crt") {
+    applyImage(image);
+    return;
+  }
 
   if (isBasicReady(c64) && !paused) {
     applyImage(image);
