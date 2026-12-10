@@ -47,6 +47,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - 新增 MARKANOID 多色位图游戏验收，画面出现 ≥5 种颜色。
 - 真驱动器模式全程屏蔽 `$90` 设备不存在位；仍未收到 OPEN 文件名。
 - TALK 位时序提速到 300 周期/位，3KB 文件 2000 帧内装载完成；RUN 测试缩短到 1200 帧。
+- 真驱动器按 KERNAL 文件名指针选择 D64 文件；`LOAD"$"` 返回目录列表。
 - 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
 
 **Web 宿主（`@gausszhou/c64-web`）**
@@ -60,7 +61,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 
 **测试**
 
-- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 111 个测试。
+- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 113 个测试。
 
 ### 已知限制
 

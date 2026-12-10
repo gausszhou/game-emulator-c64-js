@@ -205,12 +205,27 @@ export class C64 {
     this.bus.serialStatusMask = mode === "true";
   }
 
-  /** 真实 TALK 路径要发送的第一个 PRG 文件字节（含装载地址）。 */
+  /** 真实 TALK 路径要发送的文件字节（含装载地址）；按 KERNAL 当前文件名选择。 */
   firstFileBytes(): Uint8Array | null {
     if (!this.diskImage) return null;
-    const entry = this.diskImage.listDirectory().find((item) => (item.type & 0x07) === 2);
-    if (!entry) return null;
-    return this.diskImage.readFile(entry);
+    const name = this.currentFilename();
+    if (name === "$") return this.directoryFileBytes();
+    const entry = this.diskImage.find(name);
+    return entry ? this.diskImage.readFile(entry) : null;
+  }
+
+  /** 从 KERNAL 的 $B7/$BB/$BC 读取当前文件名，失败时回退到 "*"。 */
+  private currentFilename(): string {
+    const length = this.bus.ram[0x00b7] ?? 0;
+    if (length === 0) return "*";
+    const pointer = (this.bus.ram[0x00bb] ?? 0) | ((this.bus.ram[0x00bc] ?? 0) << 8);
+    let name = "";
+    for (let index = 0; index < length; index++) {
+      let byte = this.bus.ram[(pointer + index) & 0xffff] ?? 0;
+      if (byte >= 0xc1 && byte <= 0xda) byte -= 0x80;
+      name += byte >= 0x20 && byte < 0x7f ? String.fromCharCode(byte) : "?";
+    }
+    return name.trim() || "*";
   }
 
   get cartridge(): Cartridge | null {
@@ -366,6 +381,30 @@ export class C64 {
 
   /** 把目录构造成 BASIC 程序，交给 BASIC 的 LOAD 命令显示。 */
   private loadDirectoryListing(): void {
+    const data = this.directoryPayload();
+    const program: PrgImage = {
+      loadAddress: 0x0801,
+      endAddress: (0x0801 + data.length) & 0xffff,
+      data,
+      entry: 0x0801,
+      basic: true,
+    };
+    const endAddress = this.injectPrg(program);
+    this.finishLoad(true, endAddress);
+    this.queueKeyboard("LIST\r");
+  }
+
+  /** 目录列表的 PRG 文件字节：2 字节装载地址 + BASIC 行。 */
+  private directoryFileBytes(): Uint8Array {
+    const data = this.directoryPayload();
+    const bytes = new Uint8Array(2 + data.length);
+    bytes[0] = 0x01;
+    bytes[1] = 0x08;
+    bytes.set(data, 2);
+    return bytes;
+  }
+
+  private directoryPayload(): Uint8Array {
     const disk = this.diskImage!;
     const entries = disk.listDirectory();
     const lines: string[] = [`0 "${disk.diskName() || "DISK"}" 00 2A`];
@@ -399,17 +438,7 @@ export class C64 {
       data.set(chunk, offset);
       offset += chunk.length;
     }
-
-    const program: PrgImage = {
-      loadAddress: 0x0801,
-      endAddress: (0x0801 + data.length) & 0xffff,
-      data,
-      entry: 0x0801,
-      basic: true,
-    };
-    const endAddress = this.injectPrg(program);
-    this.finishLoad(true, endAddress);
-    this.queueKeyboard("LIST\r");
+    return data;
   }
 
   private finishLoad(success: boolean, endAddress: number): void {
