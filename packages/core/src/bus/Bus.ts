@@ -94,9 +94,12 @@ export class Bus {
     return this.ram[addr]!;
   }
 
+  serialStatusMask = false;
+
   write(address: number, value: number): void {
     const addr = address & 0xffff;
-    const byte = value & 0xff;
+    let byte = value & 0xff;
+    if (this.serialStatusMask && addr === 0x90) byte &= 0x7f;
 
     if (addr < 0x0002) {
       if (addr === 0x0000) this.portDirection = byte & 0x3f;

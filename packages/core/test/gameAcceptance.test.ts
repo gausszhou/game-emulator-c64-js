@@ -99,3 +99,27 @@ describe("真驱动器大文件传输", () => {
     },
   );
 });
+
+describe("真驱动器装载并运行", () => {
+  it.skipIf(!hasOfficial)(
+    "100BOX 经真实 1541 装载后 RUN 到标题画面",
+    { timeout: 60_000 },
+    () => {
+      const roms: RomSet = {
+        kernal: new Uint8Array(readFileSync(fileURLToPath(new URL("kernal.bin", OFFICIAL_DIR)))),
+        basic: new Uint8Array(readFileSync(fileURLToPath(new URL("basic.bin", OFFICIAL_DIR)))),
+        chargen: new Uint8Array(readFileSync(fileURLToPath(new URL("chargen_openroms.rom", WEB_ROM_DIR)))),
+      };
+      const prg = new Uint8Array(readFileSync(GAME_PATH));
+      const c64 = new C64(roms);
+      for (let frame = 0; frame < 400; frame++) c64.runFrame();
+
+      c64.setDriveMode("true");
+      c64.mountDisk(buildD64(prg));
+      c64.queueText('LOAD"*",8,1\rRUN\r');
+      for (let frame = 0; frame < 3600; frame++) c64.runFrame();
+
+      expect(screenText(c64)).toContain("$100 BOX");
+    },
+  );
+});
