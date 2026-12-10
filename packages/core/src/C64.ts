@@ -4,6 +4,7 @@ import { CPU6510 } from "./cpu/CPU6510";
 import { Keyboard } from "./device/Keyboard";
 import { Drive1541 } from "./drive/Drive1541";
 import { IecBus } from "./drive/IecBus";
+import { DriveIec } from "./drive/DriveIec";
 import { D64Image, petsciiToAscii, type D64Entry } from "./load/d64";
 import { parsePrg, type PrgImage } from "./load/prg";
 import { validateRomSet } from "./rom/ROM";
@@ -27,6 +28,7 @@ export class C64 {
   readonly drive = new Drive1541();
   readonly keyboard = new Keyboard();
   readonly iec: IecBus;
+  readonly driveIec: DriveIec;
 
   private frameCount = 0;
   private irqCount = 0;
@@ -57,6 +59,9 @@ export class C64 {
     this.cia2.portAInput = () => this.iec.readC64PortA();
     this.drive.via1.portBInput = () => this.iec.readDrivePortB();
 
+    this.driveIec = new DriveIec(this.iec, this.drive.via1);
+    this.cia2.onPortAWrite = () => this.driveIec.update();
+
     this.reset();
   }
 
@@ -67,6 +72,7 @@ export class C64 {
     this.cia1.reset();
     this.cia2.reset();
     this.drive.reset();
+    this.driveIec.reset();
     this.keyboard.clear();
     this.frameCount = 0;
   }

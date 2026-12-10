@@ -23,6 +23,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - GCR 4→5 编解码（位流打包/解包、256→320 字节）与 1541 机械层（300 RPM、磁头步进、电机/LED/写保护），VIA2 输出已接机械层。
 - 1541 扇区/整轨布局：sync、header checksum、gap、data checksum 与 358 字节扇区块；`Drive1541.mountDisk()` 预生成 1–35 轨流，机械层可按旋转角度读字节。
 - 修正 IEC 串行线极性：7406 反相后端口位 1 表示拉低；新增 `IecByteReceiver`（CLK 上升沿、LSB 优先、ACK）。
+- `IecCommandDecoder` 解析 LISTEN/TALK/UNLISTEN/UNTALK 与 secondary；`DriveIec` 接入 C64 CIA2 写入，ATN 拉低时回 ACK 并接收命令。
 - 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
 
 **Web 宿主（`@gausszhou/c64-web`）**
@@ -36,7 +37,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 
 **测试**
 
-- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 87 个测试。
+- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 90 个测试。
 
 ### 已知限制
 

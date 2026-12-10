@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { C64, IecCommandDecoder, createEmptyRomSet } from "../src/index.ts";
+
+describe("IEC ATN 命令解析", () => {
+  it("解析 LISTEN/TALK/UNLISTEN/UNTALK", () => {
+    const decoder = new IecCommandDecoder();
+    expect(decoder.feed(0x28)).toEqual([{ type: "listen", device: 8 }]);
+    expect(decoder.feed(0x6f)).toEqual([
+      { type: "secondary", device: 8, command: 0x60, channel: 0x0f },
+    ]);
+    expect(decoder.feed(0x41)).toEqual([{ type: "data", byte: 0x41 }]);
+    expect(decoder.feed(0x3f)).toEqual([{ type: "unlisten" }]);
+
+    expect(decoder.feed(0x48)).toEqual([{ type: "talk", device: 8 }]);
+    expect(decoder.feed(0x60)).toEqual([
+      { type: "secondary", device: 8, command: 0x60, channel: 0x00 },
+    ]);
+    expect(decoder.feed(0x5f)).toEqual([{ type: "untalk" }]);
+  });
+
+  it("LOAD secondary 0xF0 不进入命令数据态", () => {
+    const decoder = new IecCommandDecoder();
+    decoder.feed(0x28);
+    expect(decoder.feed(0xf0)).toEqual([
+      { type: "secondary", device: 8, command: 0xf0, channel: 0x00 },
+    ]);
+    expect(decoder.feed(0xaa)).toEqual([]);
+  });
+});
+
+describe("DriveIec 接入", () => {
+  it("ATN 拉低时驱动器拉低 DATA 应答，释放 ATN 后恢复", () => {
+    const c64 = new C64(createEmptyRomSet());
+    c64.cia2.write(0x02, 0x08); // ATN 输出
+    c64.cia2.write(0x00, 0x08); // ATN 低
+
+    expect(c64.iec.lines.atn).toBe(false);
+    expect(c64.iec.lines.data).toBe(false);
+    expect(c64.drive.via1.registers[0]! & 0x02).toBe(0x02);
+
+    c64.cia2.write(0x00, 0x00); // 释放 ATN
+    expect(c64.iec.lines.atn).toBe(true);
+    expect(c64.drive.via1.registers[0]! & 0x02).toBe(0);
+  });
+});
