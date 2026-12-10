@@ -56,15 +56,16 @@ export class IecBus {
     return { atn: !atnLow, clk: !clkLow, data: !dataLow };
   }
 
-  /** CIA2 端口 A 的输入位：PA6 = CLK，PA7 = DATA；线低时输入位为 1。 */
+  // 输入不经过反相：线上为高时输入位为 1。输出则经过 7406，位 1 拉低。
+  /** CIA2 端口 A 的输入位：PA6 = CLK，PA7 = DATA。 */
   readC64PortA(): number {
     const { clk, data } = this.lines;
-    return 0x3f | (clk ? 0 : 0x40) | (data ? 0 : 0x80);
+    return 0x3f | (clk ? 0x40 : 0) | (data ? 0x80 : 0);
   }
 
-  /** 驱动器 VIA1 端口 B 的输入位：PB0 = DATA，PB2 = CLK，PB7 = ATN；线低时为 1。 */
+  /** 驱动器 VIA1 端口 B 的输入位：PB0 = DATA，PB2 = CLK，PB7 = ATN。 */
   readDrivePortB(): number {
     const { atn, clk, data } = this.lines;
-    return (data ? 0 : 0x01) | (clk ? 0 : 0x04) | (atn ? 0 : 0x80) | 0x60;
+    return (data ? 0x01 : 0) | (clk ? 0x04 : 0) | (atn ? 0x80 : 0) | 0x60;
   }
 }

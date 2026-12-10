@@ -43,3 +43,26 @@ describe("DriveIec 接入", () => {
     expect(c64.drive.via1.registers[0]! & 0x02).toBe(0);
   });
 });
+
+describe("真实 KERNAL IEC 命令流", () => {
+  it("LOAD\"*\",8 会先发送 LISTEN 8 与 OPEN secondary $F0", { timeout: 30_000 }, async () => {
+    const { readFileSync } = await import("node:fs");
+    const { fileURLToPath } = await import("node:url");
+    const webDir = new URL("../../../apps/web/public/roms/", import.meta.url);
+    const roms = {
+      kernal: new Uint8Array(readFileSync(fileURLToPath(new URL("kernal_generic.rom", webDir)))),
+      basic: new Uint8Array(readFileSync(fileURLToPath(new URL("basic_generic.rom", webDir)))),
+      chargen: new Uint8Array(readFileSync(fileURLToPath(new URL("chargen_openroms.rom", webDir)))),
+    };
+    const c64 = new C64(roms);
+    for (let frame = 0; frame < 400; frame++) c64.runFrame();
+    c64.queueKeyboard('LOAD"*",8\r');
+    for (let frame = 0; frame < 160; frame++) c64.runFrame();
+
+    expect(c64.driveIec.received.slice(0, 2)).toEqual([0x28, 0xf0]);
+    expect(c64.driveIec.events.slice(0, 2)).toEqual([
+      { type: "listen", device: 8 },
+      { type: "secondary", device: 8, command: 0xf0, channel: 0 },
+    ]);
+  });
+});

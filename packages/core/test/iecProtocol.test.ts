@@ -23,9 +23,15 @@ function makeReceiver() {
 function sendByte(
   harness: ReturnType<typeof makeReceiver>,
   value: number,
+  handshake = true,
 ): number[] {
   const completed: number[] = [];
-  harness.lines({ atn: false, data: true });
+  harness.lines({ atn: false, clk: false, data: true });
+  completed.push(...harness.receiver.update());
+  if (handshake) {
+    harness.lines({ clk: true, data: true });
+    completed.push(...harness.receiver.update());
+  }
   for (let bit = 0; bit < 8; bit++) {
     harness.lines({ clk: false });
     completed.push(...harness.receiver.update());
@@ -38,16 +44,19 @@ function sendByte(
 describe("IEC 字节接收", () => {
   it("按 CLK 上升沿采样 LSB 优先的 8 位", () => {
     const harness = makeReceiver();
-    const bytes = sendByte(harness, 0xa5);
+    const bytes = sendByte(harness, 0xa5, true);
     expect(bytes).toEqual([0xa5]);
     expect(harness.dataLow()).toBe(true);
   });
 
-  it("字节结束时拉低 DATA，下一字节 CLK 变低后释放", () => {
+  it("字节结束时拉低 DATA，下一字节 CLK 上升沿释放", () => {
     const harness = makeReceiver();
     sendByte(harness, 0x01);
     expect(harness.dataLow()).toBe(true);
     harness.lines({ clk: false });
+    harness.receiver.update();
+    expect(harness.dataLow()).toBe(true);
+    harness.lines({ clk: true });
     harness.receiver.update();
     expect(harness.dataLow()).toBe(false);
   });

@@ -19,9 +19,9 @@ describe("IEC 串行总线", () => {
     via.write(0x00, 0x00); // DATA/CLK/ATNA 都释放
 
     expect(bus.lines).toEqual({ atn: true, clk: true, data: true });
-    expect(via.read(0x00) & 0x01).toBe(0);
-    expect(via.read(0x00) & 0x04).toBe(0);
-    expect(via.read(0x00) & 0x80).toBe(0);
+    expect(via.read(0x00) & 0x01).toBe(0x01);
+    expect(via.read(0x00) & 0x04).toBe(0x04);
+    expect(via.read(0x00) & 0x80).toBe(0x80);
   });
 
   it("C64 拉低 CLK，驱动器读到低电平", () => {
@@ -32,8 +32,8 @@ describe("IEC 串行总线", () => {
     via.write(0x00, 0x00);
 
     expect(bus.lines.clk).toBe(false);
-    expect(via.read(0x00) & 0x04).toBe(0x04);
-    expect(cia.read(0x00) & 0x40).toBe(0x40);
+    expect(via.read(0x00) & 0x04).toBe(0);
+    expect(cia.read(0x00) & 0x40).toBe(0);
   });
 
   it("驱动器拉低 DATA，C64 读到低电平", () => {
@@ -44,8 +44,8 @@ describe("IEC 串行总线", () => {
     via.write(0x00, 0x02); // PB1 为 1 → DATA 拉低
 
     expect(bus.lines.data).toBe(false);
-    expect(cia.read(0x00) & 0x80).toBe(0x80);
-    expect(via.read(0x00) & 0x01).toBe(0x01);
+    expect(cia.read(0x00) & 0x80).toBe(0);
+    expect(via.read(0x00) & 0x01).toBe(0);
   });
 
   it("ATN 低时 ATNA 自动把 DATA 拉低", () => {
@@ -57,7 +57,7 @@ describe("IEC 串行总线", () => {
 
     expect(bus.lines.atn).toBe(false);
     expect(bus.lines.data).toBe(false);
-    expect(via.read(0x00) & 0x01).toBe(0x01);
+    expect(via.read(0x00) & 0x01).toBe(0);
   });
 
   it("C64 的 IEC 回调接入真实 CIA2/VIA1", () => {
@@ -69,6 +69,6 @@ describe("IEC 串行总线", () => {
 
     expect(c64.iec.lines).toEqual({ atn: true, clk: true, data: true });
     c64.cia2.write(0x00, 0x10);
-    expect(c64.drive.via1.read(0x00) & 0x04).toBe(0x04);
+    expect(c64.drive.via1.read(0x00) & 0x04).toBe(0);
   });
 });
