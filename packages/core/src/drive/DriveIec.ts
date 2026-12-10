@@ -22,6 +22,7 @@ export class DriveIec {
   private atnPhase: "idle" | "ack" | "ready" = "idle";
   private talkData: Uint8Array = new Uint8Array(0);
   private talkPending = false;
+  private talkArmed = false;
 
   constructor(bus: IecBus, via1: VIA6522) {
     this.bus = bus;
@@ -33,6 +34,7 @@ export class DriveIec {
     this.sender = new IecTalkSender(
       (low) => this.setDataLow(low),
       (low) => this.setClockLow(low),
+      () => this.bus.lines.data,
     );
   }
 
@@ -44,9 +46,14 @@ export class DriveIec {
     this.atn = true;
     this.atnPhase = "idle";
     this.talkPending = false;
+    this.talkArmed = false;
     this.sender.reset();
     this.setDataLow(false);
     this.setClockLow(false);
+  }
+
+  get talking(): boolean {
+    return this.sender.busy;
   }
 
   /** 供外部设置 TALK 要发送的文件字节。 */
@@ -62,6 +69,10 @@ export class DriveIec {
   /** C64 写入 CIA2 端口 A 后调用，推进字节接收。 */
   update(): void {
     const lines = this.bus.lines;
+    if (this.talkArmed) {
+      this.talkArmed = false;
+      this.sender.start(this.talkData);
+    }
     if (lines.atn) {
       // ATN 释放，命令流结束；若有 TALK 请求则开始发送。
       if (!this.atn) {
@@ -69,7 +80,7 @@ export class DriveIec {
         this.receiver.resetTransfer();
         if (this.talkPending) {
           this.talkPending = false;
-          this.sender.start(this.talkData);
+          this.talkArmed = true;
         }
       }
       this.atnPhase = "idle";

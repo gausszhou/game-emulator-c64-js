@@ -28,6 +28,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - OPEN secondary `$F0` 后的字节进入命令数据态，按文件名解析直到 UNLISTEN。
 - 官方 KERNAL 验证完整命令序列 `$28 $F0 $3F $48 $60`。
 - 新增 `IecTalkSender`：CLK 节拍、LSB 优先、字节 gap 与 EOI 保持；`DriveIec.setTalkData()` 接入。
+- TALK 每字节增加 DATA 握手，发送器在 ATN 释放后的第一次 CIA2 写入启动。
 - 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
 
 **Web 宿主（`@gausszhou/c64-web`）**

@@ -2,21 +2,35 @@
  * 驱动器 TALK 发送器。
  *
  * 由 1541 侧控制 CLK/DATA：每字节 LSB 优先，DATA 在 CLK 高电平期间有效。
- * 状态机按周期推进，避免依赖 C64 的写操作节奏。
+ * 每字节前后用 DATA 线与 C64 握手：接收端拉低 DATA 表示字节已接收，
+ * 随后释放 DATA 表示准备好接收下一字节。
  */
 export class IecTalkSender {
   private readonly setDataLow: (low: boolean) => void;
   private readonly setClkLow: (low: boolean) => void;
+  private readonly dataHigh: () => boolean;
 
   private data: Uint8Array = new Uint8Array(0);
   private index = 0;
   private bit = 0;
   private timer = 0;
-  private state: "idle" | "start" | "bitHigh" | "bitLow" | "gap" | "eoi" = "idle";
+  private state:
+    | "idle"
+    | "waitHigh"
+    | "start"
+    | "bitHigh"
+    | "bitLow"
+    | "waitLow"
+    | "eoi" = "idle";
 
-  constructor(setDataLow: (low: boolean) => void, setClkLow: (low: boolean) => void) {
+  constructor(
+    setDataLow: (low: boolean) => void,
+    setClkLow: (low: boolean) => void,
+    dataHigh: () => boolean = () => true,
+  ) {
     this.setDataLow = setDataLow;
     this.setClkLow = setClkLow;
+    this.dataHigh = dataHigh;
   }
 
   get busy(): boolean {
@@ -29,8 +43,8 @@ export class IecTalkSender {
     this.bit = 0;
     this.setDataLow(false);
     this.setClkLow(false);
-    this.state = "start";
-    this.timer = 500;
+    this.state = "waitHigh";
+    this.timer = 20_000;
   }
 
   reset(): void {
@@ -43,9 +57,17 @@ export class IecTalkSender {
   tick(cycles: number): void {
     if (this.state === "idle") return;
     this.timer -= cycles;
-    if (this.timer > 0) return;
 
     switch (this.state) {
+      case "waitHigh":
+        if (this.dataHigh()) {
+          this.state = "start";
+          this.timer = 30;
+        } else if (this.timer <= 0) {
+          this.reset();
+        }
+        break;
+
       case "start":
         // 拉低 CLK 表示开始新字节；C64 正在等待这个下降沿。
         this.setClkLow(true);
@@ -76,19 +98,24 @@ export class IecTalkSender {
         if (this.bit >= 8) {
           this.bit = 0;
           this.index++;
-          this.state = "gap";
-          this.timer = 100;
+          this.state = "waitLow";
+          this.timer = 5000;
+          this.setDataLow(false);
+          this.setClkLow(false);
         } else {
           this.state = "bitHigh";
-          this.timer = 20;
+          this.timer = 40;
         }
         break;
 
-      case "gap":
-        this.setClkLow(false);
-        this.setDataLow(false);
-        this.state = "start";
-        this.timer = 100;
+      case "waitLow":
+        if (!this.dataHigh()) {
+          this.state = "waitHigh";
+          this.timer = 5000;
+        } else if (this.timer <= 0) {
+          this.state = "waitHigh";
+          this.timer = 5000;
+        }
         break;
 
       case "eoi":
