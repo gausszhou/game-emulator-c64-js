@@ -455,3 +455,8 @@ GitHub Actions：
 - [mist64/c64rom](https://github.com/mist64/c64rom)
 - [Klaus 6502 functional tests](https://github.com/Klaus2m5/6502_65C02_functional_tests)
 - [MDN AudioWorklet](https://developer.mozilla.org/en-US/docs/Web/API/AudioWorklet)
+
+
+## 严格 EOI 调查
+
+KERNAL `EE13` 依靠 CIA1 Timer B 超时置 EOI。Timer B 本身已通过独立测试，但 IRQ 处理会读走 ICR 标志；关闭 `$90` 注入后 C64 会停在串行等待循环。当前仍保留 EOI 状态兼容层。
