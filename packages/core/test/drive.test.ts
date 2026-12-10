@@ -72,3 +72,20 @@ describe("C64 与 1541 周期同步", () => {
     expect(c64.drive.elapsedCycles).toBe(PAL.cyclesPerLine * PAL.linesPerFrame * 3);
   });
 });
+
+describe("真驱动器状态兼容", () => {
+  it("true 模式屏蔽 $90 的设备不存在位，trap 模式恢复", () => {
+    const roms: RomSet = {
+      kernal: new Uint8Array(0x2000),
+      basic: new Uint8Array(0x2000),
+      chargen: new Uint8Array(0x1000),
+    };
+    const c64 = new C64(roms);
+    c64.setDriveMode("true");
+    c64.bus.write(0x90, 0x80);
+    expect(c64.bus.read(0x90)).toBe(0);
+    c64.setDriveMode("trap");
+    c64.bus.write(0x90, 0x80);
+    expect(c64.bus.read(0x90)).toBe(0x80);
+  });
+});

@@ -97,7 +97,7 @@ export class C64 {
     this.driveIec.reset();
     this.keyboard.clear();
     this.pendingKeyboard = "";
-    this.bus.serialStatusMask = false;
+    this.bus.serialStatusMask = this.trapMode === "true";
     this.frameCount = 0;
   }
 
@@ -202,6 +202,7 @@ export class C64 {
 
   setDriveMode(mode: "trap" | "true"): void {
     this.trapMode = mode;
+    this.bus.serialStatusMask = mode === "true";
   }
 
   /** 真实 TALK 路径要发送的第一个 PRG 文件字节（含装载地址）。 */
