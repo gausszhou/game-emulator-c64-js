@@ -308,7 +308,7 @@ make -C .tmp/c64rom                 # 需要 cc65 工具链
 - 页面外壳是 C64 显示器：扫描线、玻璃反光、暗角都只是叠加层，不影响帧缓冲。
 - 机壳按钮提供暂停/继续、复位、1×/2×/4× 快进、内存存档/恢复、整数倍缩放、扫描线开关与全屏；右上角显示实时 FPS。F2/F3/F4/F11 为对应快捷键。
 - 存档包含 RAM/CPU/CIA/VIC/SID/端口与帧计数，不含 1541 驱动器与键盘矩阵。
-- Save 同时写入本机 `localStorage`；刷新页面后可 Restore。TypedArray 通过 `{__u8:[...]}` 编码，损坏数据会被拒绝。
+- Save 同时写入本机 `localStorage`；刷新页面后可 Restore；也可 Export 为 JSON 文件、Import 回来。TypedArray 通过 `{__u8:[...]}` 编码，损坏数据会被拒绝。
 
 ### 输入
 

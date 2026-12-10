@@ -40,6 +40,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - CRT 多 bank：`$DE00`/`$DE02` 低 6 位切换 EasyFlash 风格 bank。
 - 增加 C64/1541 行级周期同步测试；ROADMAP 标记 UI 模式切换完成。
 - 新增真实游戏验收记录与 100BOX homebrew 启动测试（夹具不入库，缺失跳过）。
+- 存档支持 JSON 导出/导入；导入后写回 localStorage 并继续运行。
 - 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
 
 **Web 宿主（`@gausszhou/c64-web`）**

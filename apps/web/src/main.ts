@@ -4,7 +4,7 @@ import { AudioOutput } from "./audio";
 import { Input } from "./input";
 import { loadDefaultRoms, parseDroppedFiles } from "./roms";
 import { Screen } from "./screen";
-import { loadStoredSnapshot, storeSnapshot } from "./save-state";
+import { deserializeSnapshot, loadStoredSnapshot, serializeSnapshot, storeSnapshot } from "./save-state";
 import { VirtualKeyboard } from "./virtual-keyboard";
 
 const FRAME_MS = 1000 / PAL.frameHz;
@@ -27,6 +27,9 @@ const pauseToggle = requireElement<HTMLButtonElement>("#pause-toggle");
 const resetButton = requireElement<HTMLButtonElement>("#reset-button");
 const saveStateButton = requireElement<HTMLButtonElement>("#save-state");
 const restoreStateButton = requireElement<HTMLButtonElement>("#restore-state");
+const exportStateButton = requireElement<HTMLButtonElement>("#export-state");
+const importStateButton = requireElement<HTMLButtonElement>("#import-state");
+const stateInput = requireElement<HTMLInputElement>("#state-input");
 const speedToggle = requireElement<HTMLButtonElement>("#speed-toggle");
 const scaleToggle = requireElement<HTMLButtonElement>("#scale-toggle");
 const scanlineToggle = requireElement<HTMLButtonElement>("#scanline-toggle");
@@ -153,6 +156,33 @@ function toggleDriveMode(): void {
       ? "磁盘装载：KERNAL LOAD 陷阱（快速）"
       : '磁盘装载：真实 1541 IEC（D64 自动 LOAD"*",8；多文件请手动 LOAD）',
   );
+}
+
+function exportState(): void {
+  if (!c64) return;
+  const snapshot = savedState ?? c64.snapshot();
+  const blob = new Blob([serializeSnapshot(snapshot)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `c64-state-${Date.now()}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+  setStatus("存档已导出为 JSON 文件");
+}
+
+async function importState(file: File): Promise<void> {
+  if (!c64) return;
+  try {
+    const snapshot = deserializeSnapshot(await file.text());
+    c64.restore(snapshot);
+    savedState = snapshot;
+    storeSnapshot(snapshot);
+    setPaused(false);
+    setStatus(`已导入存档 ${file.name}`);
+  } catch (error) {
+    setStatus(`导入失败：${(error as Error).message}`);
+  }
 }
 
 function resetMachine(): void {
@@ -354,6 +384,13 @@ driveToggle.addEventListener("click", toggleDriveMode);
 resetButton.addEventListener("click", resetMachine);
 saveStateButton.addEventListener("click", saveState);
 restoreStateButton.addEventListener("click", restoreState);
+exportStateButton.addEventListener("click", exportState);
+importStateButton.addEventListener("click", () => stateInput.click());
+stateInput.addEventListener("change", () => {
+  const file = stateInput.files?.[0];
+  stateInput.value = "";
+  if (file) void importState(file);
+});
 speedToggle.addEventListener("click", cycleSpeed);
 scaleToggle.addEventListener("click", cycleScale);
 scanlineToggle.addEventListener("click", toggleScanlines);

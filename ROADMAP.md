@@ -130,7 +130,7 @@ Open ROMs 与官方 KERNAL/BASIC（`.tmp` 夹具）两条路径都验证过，�
 
 ## M7 体验与工程化（P2）
 
-- [x] 暂停 / 重置 / 快进 / 存档状态（内存 + localStorage 持久化）
+- [x] 暂停 / 重置 / 快进 / 存档状态（内存 + localStorage + JSON 导出/导入）
 - [x] 帧率与性能面板
 - [x] 全屏、整数倍缩放、扫描线滤镜（可选）
 - [x] GitHub Pages 自动发布
