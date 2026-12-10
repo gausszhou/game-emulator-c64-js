@@ -20,6 +20,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - `Drive1541` 接入独立 6510 CPU、2KB RAM、两个 6522 VIA 与 16KB DOS ROM；复位向量、地址译码和按周期推进已实现。
 - `VIA6522` 补齐端口 DDR/锁存/输入回调与 T1/T2 定时器、IFR/IER/IRQ。
 - `IecBus` 接入 C64 CIA2 与驱动器 VIA1：开集电极 ATN/CLK/DATA、输入回读与 ATNA 自动应答。
+- GCR 4→5 编解码（位流打包/解包、256→320 字节）与 1541 机械层（300 RPM、磁头步进、电机/LED/写保护），VIA2 输出已接机械层。
 - 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
 
 **Web 宿主（`@gausszhou/c64-web`）**
@@ -33,7 +34,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 
 **测试**
 
-- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 71 个测试。
+- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 79 个测试。
 
 ### 已知限制
 

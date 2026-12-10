@@ -1,5 +1,6 @@
 import { CPU6510, type CpuBus } from "../cpu/CPU6510";
 import { VIA6522 } from "../via/VIA6522";
+import { DriveMechanics } from "./DriveMechanics";
 
 export const DRIVE_ROM_SIZE = 0x4000;
 export const DRIVE_RAM_SIZE = 0x0800;
@@ -21,6 +22,7 @@ export class Drive1541 {
   readonly ram = new Uint8Array(DRIVE_RAM_SIZE);
   readonly via1 = new VIA6522();
   readonly via2 = new VIA6522();
+  readonly mechanics = new DriveMechanics();
 
   private readonly rom = new Uint8Array(DRIVE_ROM_SIZE);
   private romLoaded = false;
@@ -32,6 +34,8 @@ export class Drive1541 {
       read: (address) => this.read(address),
       write: (address, value) => this.write(address, value),
     };
+    this.via2.portBOutput = (value) => this.mechanics.writePortB(value);
+    this.via2.portBInput = () => this.mechanics.readPortB();
     this.reset();
   }
 
@@ -48,6 +52,7 @@ export class Drive1541 {
     this.ram.fill(0);
     this.via1.reset();
     this.via2.reset();
+    this.mechanics.reset();
     this.cpu.reset(this.bus);
   }
 
@@ -69,6 +74,7 @@ export class Drive1541 {
 
   tick(cycles: number): void {
     this.cycles += cycles;
+    this.mechanics.tick(cycles);
     if (!this.romLoaded) return;
 
     let budget = cycles;
