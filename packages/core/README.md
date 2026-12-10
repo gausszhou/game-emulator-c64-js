@@ -164,6 +164,7 @@ src/
   drive/IecProtocol.ts   IEC 字节接收
   drive/IecCommand.ts    ATN 命令解析
   drive/DriveIec.ts      驱动器侧 IEC 端点
+  drive/IecTalkSender.ts TALK 字节发送器
   drive/gcr.ts           4→5 GCR 编解码
   drive/track.ts         扇区 358 字节块与整轨 GCR 流
   drive/DriveMechanics.ts 300 RPM 旋转、磁头步进、写保护

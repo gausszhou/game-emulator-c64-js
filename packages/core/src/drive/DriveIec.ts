@@ -2,6 +2,7 @@ import type { VIA6522 } from "../via/VIA6522";
 import type { IecBus } from "./IecBus";
 import { IecCommandDecoder, type IecCommandEvent } from "./IecCommand";
 import { IecByteReceiver } from "./IecProtocol";
+import { IecTalkSender } from "./IecTalkSender";
 
 /**
  * 驱动器侧 IEC 协议端点：接收 ATN 命令字节、回 ACK，并解析命令。
@@ -14,10 +15,13 @@ export class DriveIec {
   readonly decoder = new IecCommandDecoder();
 
   private readonly receiver: IecByteReceiver;
+  private readonly sender: IecTalkSender;
   private readonly bus: IecBus;
   private readonly via1: VIA6522;
   private atn = true;
   private atnPhase: "idle" | "ack" | "ready" = "idle";
+  private talkData: Uint8Array = new Uint8Array(0);
+  private talkPending = false;
 
   constructor(bus: IecBus, via1: VIA6522) {
     this.bus = bus;
@@ -25,6 +29,10 @@ export class DriveIec {
     this.receiver = new IecByteReceiver(
       () => this.bus.lines,
       (low) => this.setDataLow(low),
+    );
+    this.sender = new IecTalkSender(
+      (low) => this.setDataLow(low),
+      (low) => this.setClockLow(low),
     );
   }
 
@@ -35,20 +43,37 @@ export class DriveIec {
     this.receiver.reset();
     this.atn = true;
     this.atnPhase = "idle";
+    this.talkPending = false;
+    this.sender.reset();
     this.setDataLow(false);
+    this.setClockLow(false);
+  }
+
+  /** 供外部设置 TALK 要发送的文件字节。 */
+  setTalkData(data: Uint8Array): void {
+    this.talkData = data;
+  }
+
+  /** 每个扫描线推进 TALK 发送状态机。 */
+  tick(cycles: number): void {
+    this.sender.tick(cycles);
   }
 
   /** C64 写入 CIA2 端口 A 后调用，推进字节接收。 */
   update(): void {
     const lines = this.bus.lines;
     if (lines.atn) {
-      // ATN 释放，命令流结束。
+      // ATN 释放，命令流结束；若有 TALK 请求则开始发送。
       if (!this.atn) {
         this.decoder.reset();
         this.receiver.resetTransfer();
+        if (this.talkPending) {
+          this.talkPending = false;
+          this.sender.start(this.talkData);
+        }
       }
       this.atnPhase = "idle";
-      this.setDataLow(false);
+      if (!this.sender.busy) this.setDataLow(false);
     } else {
       if (this.atnPhase === "idle") {
         // ATN 拉低：所有设备必须在 1ms 内拉低 DATA 应答。
@@ -64,8 +89,19 @@ export class DriveIec {
 
     for (const byte of this.receiver.update()) {
       this.received.push(byte);
-      this.events.push(...this.decoder.feed(byte));
+      const events = this.decoder.feed(byte);
+      this.events.push(...events);
+      for (const event of events) {
+        if (event.type === "talk") this.talkPending = true;
+      }
     }
+  }
+
+  private setClockLow(low: boolean): void {
+    const ddr = this.via1.registers[2]! | 0x08;
+    this.via1.write(0x02, ddr);
+    const latch = (this.via1.registers[0]! & ~0x08) | (low ? 0x08 : 0);
+    this.via1.write(0x00, latch);
   }
 
   private setDataLow(low: boolean): void {

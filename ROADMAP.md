@@ -119,7 +119,7 @@ Open ROMs 与官方 KERNAL/BASIC（`.tmp` 夹具）两条路径都验证过，�
 
 - [x] 复用 6510 核心作为驱动器 CPU（1MHz）
 - [x] 两个 6522 VIA、2KB RAM、16KB DOS ROM 装载
-- [~] IEC 总线：C64 侧 CIA2 逐位时序 + 驱动器侧响应（官方 KERNAL 完整 LISTEN/OPEN/UNLISTEN/TALK 命令序列已验证；TALK 数据发送待做）
+- [~] IEC 总线：C64 侧 CIA2 逐位时序 + 驱动器侧响应（官方 KERNAL 完整命令序列已验证；TALK 位帧发送器已实现，KERNAL 数据装载适配待做）
 - [x] GCR 编解码、D64 扇区布局、300 RPM 旋转与磁头步进
 - [ ] 与 C64 侧按周期同步推进
 - [ ] UI 在「陷阱 / 真驱动器」之间切换

@@ -100,6 +100,7 @@ export class C64 {
       this.cia1.tick(PAL.cyclesPerLine);
       this.cia2.tick(PAL.cyclesPerLine);
       this.drive.tick(PAL.cyclesPerLine);
+      this.driveIec.tick(PAL.cyclesPerLine);
     }
 
     this.frameCount++;
