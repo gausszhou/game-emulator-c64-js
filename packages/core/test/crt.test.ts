@@ -83,3 +83,44 @@ describe("CRT 卡带", () => {
     expect(c64.cpu.pc).toBe(0x8000);
   });
 });
+
+describe("CRT bank 切换", () => {
+  it("$DE00/$DE02 切换 EasyFlash 风格 bank", () => {
+    const header = new Uint8Array(0x40);
+    header.set(new TextEncoder().encode("C64 CARTRIDGE   "), 0);
+    header.set([0x00, 0x00, 0x00, 0x40], 0x10);
+    header[0x18] = 0;
+    header[0x19] = 0;
+    header.set(new TextEncoder().encode("BANKS".padEnd(32, "\0")), 0x20);
+
+    const chips: Uint8Array[] = [];
+    for (const [bank, value] of [[0, 0x11], [1, 0x22]] as const) {
+      const data = new Uint8Array(0x2000).fill(value);
+      const chip = new Uint8Array(16 + data.length);
+      chip.set(new TextEncoder().encode("CHIP"), 0);
+      chip.set([0, 0, 0x20, 0x10], 4);
+      chip.set([0, 0], 8);
+      chip.set([0, bank], 10);
+      chip.set([0x80, 0x00], 12);
+      chip.set([0x20, 0x00], 14);
+      chip.set(data, 16);
+      chips.push(chip);
+    }
+
+    const out = new Uint8Array(header.length + chips.reduce((n, c) => n + c.length, 0));
+    out.set(header, 0);
+    let offset = header.length;
+    for (const chip of chips) {
+      out.set(chip, offset);
+      offset += chip.length;
+    }
+
+    const c64 = new C64(emptyRoms());
+    c64.mountCartridge(out);
+    expect(c64.bus.read(0x8000)).toBe(0x11);
+    c64.bus.write(0xde00, 1);
+    expect(c64.bus.read(0x8000)).toBe(0x22);
+    c64.bus.write(0xde02, 0);
+    expect(c64.bus.read(0x8000)).toBe(0x11);
+  });
+});

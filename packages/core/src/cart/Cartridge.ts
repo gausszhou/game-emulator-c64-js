@@ -75,7 +75,7 @@ export function parseCrt(bytes: Uint8Array): CrtImage {
 
 /**
  * 简化卡带映射：支持 16K（$8000-$BFFF）、8K 低（$8000）与 8K 高（$A000）。
- * 多 bank 映像默认 bank 0；bank 切换留给具体硬件类型。
+ * 多 bank 映像默认 bank 0；$DE00/$DE02 写入低 6 位可切换 bank（EasyFlash 风格）。
  */
 export class Cartridge {
   readonly image: CrtImage;

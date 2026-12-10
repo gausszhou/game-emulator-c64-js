@@ -104,6 +104,11 @@ export class Bus {
       return;
     }
 
+    if (this.cartridge && (addr === 0xde00 || addr === 0xde02)) {
+      this.cartridge.selectBank(byte & 0x3f);
+      return;
+    }
+
     if (addr >= 0xd000 && addr <= 0xdfff && this.loram && this.hiram && this.charen) {
       this.writeIo(addr, byte);
       return;
