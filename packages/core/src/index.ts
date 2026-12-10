@@ -24,3 +24,7 @@ export { VICII } from "./vic/VICII";
 export { PALETTE } from "./vic/Palette";
 export { createEmptyRomSet, ROM_NAMES, ROM_SIZES, validateRomSet } from "./rom/ROM";
 export { C64 } from "./C64";
+export { D64Image, petsciiToAscii } from "./load/d64";
+export type { D64Entry } from "./load/d64";
+export { parsePrg } from "./load/prg";
+export type { PrgImage } from "./load/prg";

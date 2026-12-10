@@ -154,7 +154,13 @@ const samples = c64.sid.drainSamples();
 | `c64.keyboard` | 键盘矩阵 |
 | `c64.drive` | 1541 占位，当前只累计周期 |
 | `c64.frames` / `c64.interrupts` | 诊断计数 |
-| `C64.reset()` | 清 RAM、复位 CPU 与外设 |
+| `c64.loadPrg(bytes)` | 解析 PRG、写入内存并设置 BASIC 指针，返回 `PrgImage` |
+| `c64.mountDisk(bytes)` | 挂载 D64，返回磁盘名与目录；之后 KERNAL `LOAD` 走陷阱 |
+| `c64.loadFirstFile()` | 装载磁盘目录中的第一个 PRG |
+| `c64.startProgram(program)` | BASIC 程序排队 `RUN`，机器码程序跳入口并保留返回 BASIC 的栈帧 |
+| `c64.queueKeyboard(text)` | 向 KERNAL 键盘缓冲注入文本（最多 10 字节） |
+| `c64.loadTrapCount` | 已拦截的 KERNAL `LOAD` 次数 |
+| `C64.reset()` | 清 RAM、复位 CPU 与外设；不卸载磁盘 |
 
 `createEmptyRomSet()` 只用于单元测试与骨架自检，不能启动。
 
@@ -286,11 +292,15 @@ make -C .tmp/c64rom                 # 需要 cc65 工具链
 - 静音通过 GainNode 实现，不中断采样生成。
 - 启动后采样率会同步给 SID；模块 404 或自动播放被拦截时，状态栏会给出提示。
 
-### ROM 装载
+### ROM 与映像装载
 
-- 拖放与文件选择共用 `handleFiles()`：三块 ROM 齐全则重建 `C64`；否则提示缺哪类文件。
-- `.prg` / `.d64` / `.crt` 目前只会提示「M5 支持装载」，不会运行。
-- 拖放时会显示全屏提示层，`dragleave` 到窗口外才收起。
+- 拖放与文件选择共用 `handleFiles()`：三块 ROM 齐全则重建 `C64`；否则进入映像路径。
+- `.prg`：若当前不在 `READY.` 先复位并等到 `READY.`，然后 `loadPrg()` 注入；BASIC 程序排队 `RUN`，机器码程序跳到装载地址。
+- `.d64`：`D64Image` 只读解析目录链与文件链，自动装载目录中的第一个 PRG；同时挂载磁盘，KERNAL `LOAD"NAME",8` / `LOAD"$",8` 由 `$FFD5` 陷阱接管，`LOAD"$"` 会构造目录 BASIC 程序并自动 `LIST`。
+- `.crt` 尚未支持（M5 的 P2 项）。
+- 拖放时会显示全屏提示层，`dragleave` 到窗口外才收起；错误（格式、目录为空、装载地址异常）显示在状态栏。
+
+![D64 自动装载](./docs/assets/m5-d64.png)
 
 ### 构建基路径
 
@@ -383,7 +393,9 @@ GitHub Actions：
 - 只保证 PAL；NTSC 参数未验证。
 - VIC 非 cycle-exact：badline 不抢 CPU 周期，精灵 DMA 竞争与边框技巧未建模；ECM 与位图的非法组合按位图近似。
 - SID 的 ADSR 为线性近似，ring mod / sync、滤波器未按 VICE / 6581 校准；未做真实录音 A/B。
-- 1541 只有骨架；`.prg` / `.d64` / `.crt` 装载（M5）与真驱动器（M6）未实现。
+- 1541 只有骨架；M5 的装载是「直接注入 + KERNAL `LOAD` 陷阱」，不是真驱动器，fastloader 不工作。
+- `.crt` 卡带映像未实现；`.d64` 只读，不支持写回、GCR 校验与 40 轨以外的扩展格式。
+- `.d64` 自动装载固定取目录第一个 PRG；多文件磁盘需要手动 `LOAD`。
 - 未实现未公开指令、磁带、打印机、RS-232、多 SID。
 - 浏览器需要 AudioWorklet 与 Canvas 2D；不支持的环境只能静音运行。
 
@@ -392,7 +404,7 @@ GitHub Actions：
 | 里程碑 | 内容 | 状态 |
 |---|---|---|
 | M0–M4 | 骨架、启动、键盘、图形、SID | ✅ |
-| M5 | `.prg` / `.d64` 装载，KERNAL `LOAD` 陷阱 | ⬜ |
+| M5 | `.prg` / `.d64` 装载，KERNAL `LOAD` 陷阱 | ✅ |
 | M6 | 真 1541（IEC 位时序、GCR） | ⬜ |
 | M7 | 暂停/重置/快进/存档、性能面板、全屏 | ⬜ |
 

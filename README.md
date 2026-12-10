@@ -6,14 +6,14 @@
 
 ![C64 显示器外壳界面](./docs/assets/web-monitor.png)
 
-> M0–M4 已完成：能启动到 BASIC `READY.`，键盘可输入，VIC-II 支持文本/位图/精灵，SID 可出声。进度见 [ROADMAP.md](./ROADMAP.md)，变更记录见 [CHANGELOG.md](./CHANGELOG.md)。
+> M0–M5 已完成：能启动到 BASIC `READY.`，键盘可输入，VIC-II 支持文本/位图/精灵，SID 可出声，`.prg` / `.d64` 可拖入装载。进度见 [ROADMAP.md](./ROADMAP.md)，变更记录见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 包结构
 
 | 包 | 路径 | 职责 |
 |---|---|---|
-| `@gausszhou/core` | `packages/core` | 模拟器核心：6510 / VIC-II / SID / CIA / VIA / 1541 / 总线与 ROM。**零 DOM 依赖**，可在 Node 中直接实例化 |
-| `@gausszhou/c64-web` | `apps/web` | 浏览器宿主：Canvas 渲染、键盘与虚拟键盘、拖放装载、帧循环 |
+| [`@gausszhou/core`](./packages/core/README.md) | [`packages/core`](./packages/core) | 模拟器核心：6510 / VIC-II / SID / CIA / VIA / 1541 / 总线与 ROM。**零 DOM 依赖**，可在 Node 中直接实例化 |
+| [`@gausszhou/c64-web`](./apps/web/README.md) | [`apps/web`](./apps/web) | 浏览器宿主：Canvas 渲染、键盘与虚拟键盘、拖放装载、帧循环 |
 
 依赖方向只能是 `apps/web → packages/core`。core 的 tsconfig 不含 DOM lib，`document` / `window` / `AudioContext` 一旦出现在 `packages/core` 里，类型检查会直接报错。
 
@@ -42,6 +42,7 @@ pnpm build      # core 类型产物 + web 静态站点
 - 工具栏「虚拟键盘」可展开屏幕键盘，触屏设备默认展开；物理键盘与虚拟键盘可混用。
 - 首次按键或点击会自动开启声音，工具栏「声音」按钮可静音；示例曲见 [`docs/assets/sid-demo.wav`](./docs/assets/sid-demo.wav)。
 - 拖入 KERNAL / BASIC / CHARGEN 三个 ROM 可覆盖默认固件。
+- 拖入 `.prg` 会重启到 `READY.` 后注入并从入口启动；拖入 `.d64` 会读取目录并自动装载第一个 PRG。KERNAL `LOAD"NAME",8` 与 `LOAD"$",8` 由陷阱接管，不需要驱动 ROM。
 
 ## 测试夹具
 
@@ -71,6 +72,8 @@ make -C .tmp/c64rom        # 需要 cc65 工具链
 ## 文档
 
 - [项目手册 WIKI](./WIKI.md)
+- [核心包 README](./packages/core/README.md)
+- [Web 宿主 README](./apps/web/README.md)
 - [路线图 ROADMAP](./ROADMAP.md)
 - [术语表 CONTEXT](./CONTEXT.md)
 - [架构决策 ADR](./docs/adr/)

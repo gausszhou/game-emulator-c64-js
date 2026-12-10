@@ -2,6 +2,38 @@
 
 记录模拟器核心与 Web 宿主的功能变化，日期为合并到 `main` 的时间。
 
+## 2026-12-10
+
+M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管。
+
+### 新增
+
+**模拟器核心（`@gausszhou/core`）**
+
+- **PRG 装载**：`parsePrg()` 读取小端装载地址；`c64.loadPrg()` 注入内存并设置 `$AE/$AF` 与 BASIC 指针；`c64.startProgram()` 对 BASIC 程序排队 `RUN`，对机器码程序跳入口并压入返回 BASIC 的栈帧。
+- **D64 只读解析**：`D64Image` 支持 35/40 轨几何、目录链、目录项、文件名通配与文件扇区链；`c64.mountDisk()` / `loadFirstFile()` 可直接装载目录中的第一个 PRG。
+- **KERNAL `LOAD` 陷阱**：在 `$FFD5` 拦截 `LOAD"NAME",8`，从挂载的 D64 取文件、伪造 `$AE/$AF`、X/Y、`$90` 与进位返回；`LOAD"$",8` 构造目录 BASIC 程序并自动 `LIST`，不需要驱动 ROM。
+- 新增 `loadTrapCount` 诊断计数。
+
+**Web 宿主（`@gausszhou/c64-web`）**
+
+- 拖放 / 文件选择支持 `.prg` 与 `.d64`：非 `READY.` 状态会先复位并等待启动完成，再注入并运行；状态栏显示装载地址与启动方式。
+- 文件选择 `accept` 与拖放提示更新为 ROM / PRG / D64；`.crt` 给出明确的暂不支持提示。
+
+**文档**
+
+- 新增 `packages/core/README.md`（核心 API、ROM、装载、模块结构与限制）与 `apps/web/README.md`（宿主功能、配置、部署与排查），根 README 增加入口。
+
+**测试**
+
+- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 59 个测试。
+
+### 已知限制
+
+- `.crt`（M5 的 P2 项）尚未实现。
+- D64 只读，不校验 GCR，不支持写回；自动装载固定取目录第一个 PRG。
+- 陷阱只覆盖 device 8 的 `$FFD5` 路径；fastloader 与真驱动器时序留给 M6。
+
 ## 2026-12-09
 
 首个可玩版本：从工程骨架到能启动 BASIC、键盘输入、图形与声音，并部署到 GitHub Pages。

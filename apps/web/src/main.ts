@@ -29,6 +29,34 @@ let paused = false;
 let lastTime = 0;
 let accumulator = 0;
 
+type ImageKind = "prg" | "d64";
+
+interface PendingImage {
+  name: string;
+  kind: ImageKind;
+  bytes: Uint8Array;
+}
+
+let pendingImage: PendingImage | null = null;
+let awaitingReady = false;
+
+const READY_CODES = [18, 5, 1, 4, 25, 46]; // R E A D Y .
+
+function isBasicReady(machine: C64): boolean {
+  const ram = machine.bus.ram;
+  for (let offset = 0; offset <= 1000 - READY_CODES.length; offset++) {
+    let match = true;
+    for (let index = 0; index < READY_CODES.length; index++) {
+      if (ram[0x0400 + offset + index] !== READY_CODES[index]) {
+        match = false;
+        break;
+      }
+    }
+    if (match) return true;
+  }
+  return false;
+}
+
 const audio = new AudioOutput();
 let audioStarted = false;
 let audioRate = 44100;
@@ -73,7 +101,59 @@ function boot(roms: RomSet, note: string): void {
   if (audioStarted) c64.sid.setSampleRate(audioRate);
   paused = false;
   accumulator = 0;
+  pendingImage = null;
+  awaitingReady = false;
   setStatus(note);
+}
+
+function applyImage(image: PendingImage): void {
+  if (!c64) return;
+  try {
+    c64.ejectDisk();
+    let program;
+    if (image.kind === "prg") {
+      program = c64.loadPrg(image.bytes);
+    } else {
+      const disk = c64.mountDisk(image.bytes);
+      program = c64.loadFirstFile();
+      if (!program) {
+        throw new Error(`磁盘 ${disk.name || "(未命名)"} 中没有 PRG 文件`);
+      }
+    }
+    c64.startProgram(program);
+    const address = `$${program.loadAddress.toString(16).toUpperCase().padStart(4, "0")}`;
+    setStatus(`已装载 ${image.name}（${address}${program.basic ? "，RUN" : "，跳转入口"}）`);
+  } catch (error) {
+    setStatus(`装载失败：${(error as Error).message}`);
+  }
+}
+
+async function queueImage(file: File): Promise<void> {
+  const extension = file.name.split(".").pop()?.toLowerCase();
+  if (extension !== "prg" && extension !== "d64") {
+    setStatus(`暂不支持 ${file.name}（M5 支持 .prg / .d64）`);
+    return;
+  }
+  if (!c64) {
+    setStatus("固件尚未就绪，请稍后再试");
+    return;
+  }
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const image: PendingImage = { name: file.name, kind: extension, bytes };
+
+  if (isBasicReady(c64) && !paused) {
+    applyImage(image);
+    return;
+  }
+
+  c64.ejectDisk();
+  c64.reset();
+  paused = false;
+  accumulator = 0;
+  pendingImage = image;
+  awaitingReady = true;
+  setStatus(`正在重启并装载 ${file.name}…`);
 }
 
 function loop(now: number): void {
@@ -91,6 +171,13 @@ function loop(now: number): void {
       accumulator -= FRAME_MS;
       budget -= 1;
     }
+
+    if (awaitingReady && isBasicReady(c64)) {
+      awaitingReady = false;
+      const image = pendingImage;
+      pendingImage = null;
+      if (image) applyImage(image);
+    }
     if (accumulator > FRAME_MS * 4) accumulator = 0;
   }
 
@@ -101,17 +188,14 @@ async function handleFiles(files: File[]): Promise<void> {
   if (files.length === 0) return;
   try {
     const { roms, images } = await parseDroppedFiles(files);
-    if (roms) {
-      boot(roms, "已加载自备 ROM");
-      return;
-    }
+    if (roms) boot(roms, "已加载自备 ROM");
+
     if (images.length > 0) {
-      setStatus(
-        `收到 ${images.length} 个映像：${images.map((file) => file.name).join("、")}（M5 支持装载）`,
-      );
+      await queueImage(images[0]!);
       return;
     }
-    setStatus("需要 KERNAL / BASIC / CHARGEN 三个 ROM 文件");
+    if (roms) return;
+    setStatus("需要 KERNAL / BASIC / CHARGEN 三个 ROM 文件，或 .prg / .d64 映像");
   } catch (error) {
     setStatus(`装载失败：${(error as Error).message}`);
   }
