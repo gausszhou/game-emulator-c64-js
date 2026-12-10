@@ -159,3 +159,32 @@ describe("图形游戏验收", () => {
     },
   );
 });
+
+describe("真驱动器图形游戏", () => {
+  it.skipIf(!hasMarkanoid)(
+    "MARKANOID 经真实 1541 装载并 RUN 到位图关卡",
+    { timeout: 60_000 },
+    () => {
+      const roms: RomSet = {
+        kernal: new Uint8Array(readFileSync(fileURLToPath(new URL("kernal.bin", OFFICIAL_DIR)))),
+        basic: new Uint8Array(readFileSync(fileURLToPath(new URL("basic.bin", OFFICIAL_DIR)))),
+        chargen: new Uint8Array(readFileSync(fileURLToPath(new URL("chargen_openroms.rom", WEB_ROM_DIR)))),
+      };
+      const prg = new Uint8Array(readFileSync(MARKANOID_PATH));
+      const c64 = new C64(roms);
+      for (let frame = 0; frame < 400; frame++) c64.runFrame();
+
+      c64.setDriveMode("true");
+      c64.mountDisk(buildD64(prg));
+      c64.queueText('LOAD"*",8,1\rRUN\r');
+      let frame: Uint8ClampedArray | null = null;
+      for (let index = 0; index < 1600; index++) frame = c64.runFrame();
+
+      const colors = new Set<number>();
+      for (let index = 0; index < frame!.length; index += 4) {
+        colors.add((frame![index]! << 16) | (frame![index + 1]! << 8) | frame![index + 2]!);
+      }
+      expect(colors.size).toBeGreaterThan(5);
+    },
+  );
+});

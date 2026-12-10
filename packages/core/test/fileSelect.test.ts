@@ -63,3 +63,36 @@ describe("真驱动器按名选文件", () => {
     expect(c64.bus.ram[0xc000]).not.toBe(0xaa);
   });
 });
+
+const SCREEN_TEXT = "@ABCDEFGHIJKLMNOPQRSTUVWXYZ[£]↑← !\"#$%&'()*+,-./0123456789:;<=>?";
+
+function screenText(c64: C64): string {
+  let text = "";
+  for (let index = 0; index < 1000; index++) {
+    text += SCREEN_TEXT[c64.bus.ram[0x0400 + index]!] ?? "·";
+  }
+  return text;
+}
+
+describe("真驱动器目录", () => {
+  it.skipIf(!hasOfficial)("LOAD\"$\",8 后 LIST 显示两个文件", { timeout: 30_000 }, () => {
+    const roms: RomSet = {
+      kernal: new Uint8Array(readFileSync(fileURLToPath(new URL("kernal.bin", OFFICIAL_DIR)))),
+      basic: new Uint8Array(readFileSync(fileURLToPath(new URL("basic.bin", OFFICIAL_DIR)))),
+      chargen: new Uint8Array(readFileSync(fileURLToPath(new URL("chargen_openroms.rom", WEB_ROM_DIR)))),
+    };
+    const c64 = new C64(roms);
+    for (let frame = 0; frame < 400; frame++) c64.runFrame();
+
+    c64.setDriveMode("true");
+    c64.mountDisk(twoFileDisk());
+    c64.queueText('LOAD"$",8\r');
+    for (let frame = 0; frame < 300; frame++) c64.runFrame();
+    c64.queueText("LIST\r");
+    for (let frame = 0; frame < 300; frame++) c64.runFrame();
+
+    const text = screenText(c64);
+    expect(text).toContain("AAAA");
+    expect(text).toContain("BBBB");
+  });
+});
