@@ -1,5 +1,5 @@
 {
-  "name": "@gausszhou/c64",
+  "name": "@gausszhou/core",
   "private": true,
   "version": "0.0.0",
   "description": "Commodore 64 模拟器核心：无 DOM 依赖，可在 Node 中运行",

@@ -1,5 +1,5 @@
 import "./style.css";
-import { C64, PAL, type RomSet } from "@gausszhou/c64";
+import { C64, PAL, type RomSet } from "@gausszhou/core";
 import { AudioOutput } from "./audio";
 import { Input } from "./input";
 import { loadDefaultRoms, parseDroppedFiles } from "./roms";

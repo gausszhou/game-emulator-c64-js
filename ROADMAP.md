@@ -12,7 +12,7 @@
 | 时序精度 | 指令级 CPU + 行级 VIC-II（PAL 63×312），接口留逐周期升级位 | [ADR-0001](./docs/adr/0001-line-level-vic-timing.md) |
 | 固件来源 | 默认 MEGA65 Open ROMs（LGPL-3.0），官方 ROM 由用户拖拽/选择覆盖 | [ADR-0002](./docs/adr/0002-open-roms-first.md) |
 | 磁盘访问 | 真 1541（M6）+ KERNAL `LOAD` 陷阱兜底（M5），UI 可切换 | [ADR-0003](./docs/adr/0003-true-drive-with-trap-fallback.md) |
-| 工程形态 | pnpm workspace：`@gausszhou/c64`（无 DOM）+ `@gausszhou/c64-web` | 本文件 |
+| 工程形态 | pnpm workspace：`@gausszhou/core`（无 DOM）+ `@gausszhou/c64-web` | 本文件 |
 | 许可证 | 代码 Apache-2.0；ROM 资产独立目录、附 LGPL-3.0 许可证与来源说明 | 本文件 |
 
 ## 非目标（v1 明确不做）
@@ -26,7 +26,7 @@
 
 ## M0 工程骨架
 
-- [x] pnpm workspace：`packages/c64`、`apps/web`、`tsconfig.base.json`、`vitest.config.ts`
+- [x] pnpm workspace：`packages/core`、`apps/web`、`tsconfig.base.json`、`vitest.config.ts`
 - [x] core 的 tsconfig 不含 DOM lib（编译器守住边界）
 - [x] 模块骨架：`CPU6510`、`Bus`、`VICII`、`SID`、`CIA6526`、`VIA6522`、`Drive1541`、`ROM`
 - [x] 宿主骨架：Canvas、帧循环（固定步长）、键盘/拖放占位

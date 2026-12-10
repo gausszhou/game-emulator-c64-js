@@ -5,7 +5,7 @@
 ## 语言
 
 **核心（Core）**:
-无头模拟器包 `@gausszhou/c64`，包含 6510、VIC-II、SID、CIA、内存总线与 ROM 装载；不引用任何 DOM API。
+无头模拟器包 `@gausszhou/core`，包含 6510、VIC-II、SID、CIA、内存总线与 ROM 装载；不引用任何 DOM API。
 _避免使用_: 引擎、backend
 
 **宿主（Host）**:

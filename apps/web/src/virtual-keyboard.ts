@@ -5,7 +5,7 @@ import {
   SPACE,
   keysForChar,
   type MatrixKey,
-} from "@gausszhou/c64";
+} from "@gausszhou/core";
 import type { MatrixHandler } from "./input";
 
 interface VirtualKey {

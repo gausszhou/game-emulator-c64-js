@@ -1,5 +1,5 @@
-import type { RomSet } from "@gausszhou/c64";
-import { validateRomSet } from "@gausszhou/c64";
+import type { RomSet } from "@gausszhou/core";
+import { validateRomSet } from "@gausszhou/core";
 
 /** 随宿主分发的默认固件：MEGA65 Open ROMs 通用构建。 */
 export const DEFAULT_ROM_FILES = {

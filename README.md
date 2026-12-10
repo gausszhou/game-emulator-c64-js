@@ -12,10 +12,10 @@
 
 | 包 | 路径 | 职责 |
 |---|---|---|
-| `@gausszhou/c64` | `packages/c64` | 模拟器核心：6510 / VIC-II / SID / CIA / VIA / 1541 / 总线与 ROM。**零 DOM 依赖**，可在 Node 中直接实例化 |
+| `@gausszhou/core` | `packages/core` | 模拟器核心：6510 / VIC-II / SID / CIA / VIA / 1541 / 总线与 ROM。**零 DOM 依赖**，可在 Node 中直接实例化 |
 | `@gausszhou/c64-web` | `apps/web` | 浏览器宿主：Canvas 渲染、键盘与虚拟键盘、拖放装载、帧循环 |
 
-依赖方向只能是 `apps/web → packages/c64`。core 的 tsconfig 不含 DOM lib，`document` / `window` / `AudioContext` 一旦出现在 `packages/c64` 里，类型检查会直接报错。
+依赖方向只能是 `apps/web → packages/core`。core 的 tsconfig 不含 DOM lib，`document` / `window` / `AudioContext` 一旦出现在 `packages/core` 里，类型检查会直接报错。
 
 ## 固件 ROM
 

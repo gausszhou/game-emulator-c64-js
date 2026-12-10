@@ -5,7 +5,7 @@ import {
   SPACE,
   keysForChar,
   type MatrixKey,
-} from "@gausszhou/c64";
+} from "@gausszhou/core";
 
 export interface MatrixHandler {
   (row: number, column: number, pressed: boolean): void;

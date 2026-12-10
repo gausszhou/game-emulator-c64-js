@@ -46,7 +46,7 @@ pnpm dev          # http://localhost:5329/
 ## 仓库结构
 
 ```text
-packages/c64/                 核心：零 DOM 依赖，可在 Node 中实例化
+packages/core/                 核心：零 DOM 依赖，可在 Node 中实例化
   src/
     cpu/CPU6510.ts            6510：官方指令集、十进制模式、中断
     bus/Bus.ts                $01 分页、ROM/RAM/IO 覆盖、颜色 RAM
@@ -77,7 +77,7 @@ docs/                         硬件摘要、术语表、ADR、演示资产
 scripts/fetch-klaus.mjs       Klaus 测试下载脚本
 ```
 
-依赖方向只能是 `apps/web → packages/c64`。core 的 `tsconfig` 故意不包含 DOM lib，`document` / `window` / `AudioContext` 出现在核心里会直接编译失败。
+依赖方向只能是 `apps/web → packages/core`。core 的 `tsconfig` 故意不包含 DOM lib，`document` / `window` / `AudioContext` 出现在核心里会直接编译失败。
 
 ## 时序与帧循环
 
@@ -122,7 +122,7 @@ import {
   keysForChar,
   validateRomSet,
   type RomSet,
-} from "@gausszhou/c64";
+} from "@gausszhou/core";
 
 const roms: RomSet = {
   kernal: new Uint8Array(ROM_SIZES.kernal), // 8K
@@ -322,7 +322,7 @@ Vitest 只在 Node 环境跑，`include: ["packages/*/test/**/*.test.ts"]`。
 
 ```bash
 pnpm test
-pnpm exec vitest run packages/c64/test/vic.test.ts
+pnpm exec vitest run packages/core/test/vic.test.ts
 pnpm exec vitest run -t "SID"
 ```
 

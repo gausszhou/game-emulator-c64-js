@@ -8,7 +8,7 @@
 
 ### 新增
 
-**模拟器核心（`@gausszhou/c64`）**
+**模拟器核心（`@gausszhou/core`）**
 
 - **M0 工程骨架**：pnpm workspace、TypeScript + Vite + Vitest；6510 全部官方指令与十进制模式，Klaus 功能测试跑到 `$3469`；PAL 6569 时序（63 周期 × 312 行，50.125 Hz）；存储体切换、CIA / VIA / 1541 骨架与 ROM 装载。
 - **M1 冷启动**：CIA1 定时器与 VIC 光栅中断，KERNAL / BASIC 初始化后进入 `READY.`；默认 MEGA65 Open ROMs，也支持官方 ROM。
@@ -32,6 +32,7 @@
 ### 变更
 
 - 开发服务器默认端口改为 `5329`（原 Vite 默认 5173）。
+- 核心包名从 `@gausszhou/c64` 改为 `@gausszhou/core`，目录同步改为 `packages/core`。
 - ROM 策略：默认 MEGA65 Open ROMs（LGPL-3.0）；官方 ROM 由用户自备，不随仓库分发。
 
 ### 修复

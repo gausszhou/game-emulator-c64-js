@@ -1,4 +1,4 @@
-import { SCREEN } from "@gausszhou/c64";
+import { SCREEN } from "@gausszhou/core";
 
 /** 把 384×272 的 RGBA 帧缓冲放大到画布上。 */
 export class Screen {
