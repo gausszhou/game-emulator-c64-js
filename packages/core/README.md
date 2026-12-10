@@ -123,6 +123,7 @@ LOAD"*",8        ← 目录中的第一个 PRG
 | `cia1` / `cia2` | 6526 定时器与端口 |
 | `keyboard` | 8×8 键盘矩阵 |
 | `drive` | 1541 子系统；`cpu`、`ram`、`via1`、`via2`、`loadRom()`、`tick()` |
+| `iec` | IEC ATN/CLK/DATA 电气层；`lines` |
 | `loadPrg(bytes)` | 注入 PRG，返回 `PrgImage` |
 | `mountDisk(bytes)` | 挂载 D64，返回磁盘名与目录 |
 | `ejectDisk()` | 卸载磁盘 |
@@ -159,6 +160,7 @@ src/
   cia/CIA6526.ts         定时器、ICR、并行端口
   via/VIA6522.ts         6522（驱动侧）
   drive/Drive1541.ts     1541：6510 + 2KB RAM + 2×6522 + DOS ROM
+  drive/IecBus.ts        IEC ATN/CLK/DATA 开集电极总线
   device/Keyboard.ts     键盘矩阵
   device/keyboardLayout.ts 键位与字符映射
   rom/ROM.ts             ROM 尺寸与校验
@@ -191,7 +193,7 @@ CPU 一致性测试使用 Klaus Dormann 的 6502 functional test，夹具放在 
 - 只保证 PAL；NTSC 参数未验证。
 - VIC-II 是行级近似，不是 cycle-exact：badline 不抢 CPU 周期，精灵 DMA 竞争与边框 trick 未建模。
 - SID 的 ADSR 为线性近似，ring mod / sync、滤波器未按 VICE / 6581 校准。
-- 1541 已有 CPU/RAM/VIA/ROM 骨架，但尚未接 IEC 位时序、GCR 与磁头旋转；装载依赖直接注入或 KERNAL `LOAD` 陷阱，fastloader 不工作。
+- 1541 已有 CPU/RAM/VIA/ROM 骨架与 IEC 电气层，但尚无字节级 IEC 协议、GCR 与磁头旋转；装载依赖直接注入或 KERNAL `LOAD` 陷阱，fastloader 不工作。
 - D64 只读，不校验 GCR，不支持写回；自动装载固定取目录第一个 PRG。
 - 未实现未公开指令、磁带、打印机、RS-232、多 SID。
 

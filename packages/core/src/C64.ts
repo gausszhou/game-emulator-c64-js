@@ -3,6 +3,7 @@ import { CIA6526 } from "./cia/CIA6526";
 import { CPU6510 } from "./cpu/CPU6510";
 import { Keyboard } from "./device/Keyboard";
 import { Drive1541 } from "./drive/Drive1541";
+import { IecBus } from "./drive/IecBus";
 import { D64Image, petsciiToAscii, type D64Entry } from "./load/d64";
 import { parsePrg, type PrgImage } from "./load/prg";
 import { validateRomSet } from "./rom/ROM";
@@ -25,6 +26,7 @@ export class C64 {
   readonly cia2 = new CIA6526();
   readonly drive = new Drive1541();
   readonly keyboard = new Keyboard();
+  readonly iec: IecBus;
 
   private frameCount = 0;
   private irqCount = 0;
@@ -50,6 +52,10 @@ export class C64 {
       return this.bus.readVicChar(bank, offset);
     };
     this.cia1.portBInput = () => this.keyboard.readColumns(this.cia1.portAOutput);
+
+    this.iec = new IecBus(this.cia2, this.drive.via1);
+    this.cia2.portAInput = () => this.iec.readC64PortA();
+    this.drive.via1.portBInput = () => this.iec.readDrivePortB();
 
     this.reset();
   }

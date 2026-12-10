@@ -9,12 +9,12 @@ export const DRIVE_RAM_SIZE = 0x0800;
  *
  * 地址译码（1541 侧）：
  *   $0000-$07FF  RAM
- *   $1800-$180F  VIA1（磁头/步进电机）
- *   $1C00-$1C0F  VIA2（IEC 总线）
+ *   $1800-$180F  VIA1（IEC 串行总线）
+ *   $1C00-$1C0F  VIA2（磁头/步进电机）
  *   $C000-$FFFF  DOS ROM（未装载时读 $FF）
  *
- * M6 当前只完成 CPU / RAM / VIA / ROM 骨架；IEC 位时序、GCR 与磁头旋转
- * 在后续步骤接入。未装载 DOS ROM 时 `tick()` 只累计周期，不执行 CPU。
+ * M6 当前完成 CPU / RAM / VIA / ROM 骨架与 IEC 电气层；字节协议、GCR
+ * 与磁头旋转在后续步骤接入。未装载 DOS ROM 时 `tick()` 只累计周期，不执行 CPU。
  */
 export class Drive1541 {
   readonly cpu = new CPU6510();
