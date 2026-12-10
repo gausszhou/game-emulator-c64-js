@@ -39,6 +39,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - 存档持久化到 `localStorage`：TypedArray 编码/解码、损坏数据校验；刷新后可恢复。
 - CRT 多 bank：`$DE00`/`$DE02` 低 6 位切换 EasyFlash 风格 bank。
 - 增加 C64/1541 行级周期同步测试；ROADMAP 标记 UI 模式切换完成。
+- 新增真实游戏验收记录与 100BOX homebrew 启动测试（夹具不入库，缺失跳过）。
 - 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
 
 **Web 宿主（`@gausszhou/c64-web`）**
@@ -52,7 +53,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 
 **测试**
 
-- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 106 个测试。
+- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 107 个测试。
 
 ### 已知限制
 

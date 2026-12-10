@@ -134,7 +134,7 @@ Open ROMs 与官方 KERNAL/BASIC（`.tmp` 夹具）两条路径都验证过，�
 - [x] 帧率与性能面板
 - [x] 全屏、整数倍缩放、扫描线滤镜（可选）
 - [x] GitHub Pages 自动发布
-- [ ] 手工验收清单：Boulder Dash、Bruce Lee、Lode Runner、International Karate 等
+- [~] 手工验收清单：100BOX homebrew 已通过（[记录](./docs/acceptance.md)）；Boulder Dash、Bruce Lee、Lode Runner、International Karate 等商业游戏待自备副本
 
 ---
 
