@@ -21,6 +21,14 @@ const romInput = requireElement<HTMLInputElement>("#rom-input");
 const vkToggle = requireElement<HTMLButtonElement>("#vk-toggle");
 const vkPanel = requireElement<HTMLElement>("#virtual-keyboard");
 const soundToggle = requireElement<HTMLButtonElement>("#sound-toggle");
+const pauseToggle = requireElement<HTMLButtonElement>("#pause-toggle");
+const resetButton = requireElement<HTMLButtonElement>("#reset-button");
+const speedToggle = requireElement<HTMLButtonElement>("#speed-toggle");
+const scaleToggle = requireElement<HTMLButtonElement>("#scale-toggle");
+const scanlineToggle = requireElement<HTMLButtonElement>("#scanline-toggle");
+const fullscreenToggle = requireElement<HTMLButtonElement>("#fullscreen-toggle");
+const scanlinesEl = requireElement<HTMLElement>(".scanlines");
+const perfEl = requireElement<HTMLElement>("#perf");
 
 const screen = new Screen(canvas);
 
@@ -28,6 +36,9 @@ let c64: C64 | null = null;
 let paused = false;
 let lastTime = 0;
 let accumulator = 0;
+let speed = 1;
+let perfFrames = 0;
+let perfSince = 0;
 
 type ImageKind = "prg" | "d64";
 
@@ -65,11 +76,58 @@ function setStatus(text: string): void {
   statusEl.textContent = text;
 }
 
-function togglePause(): void {
-  paused = !paused;
+function setPaused(value: boolean): void {
+  paused = value;
   accumulator = 0;
   c64?.sid.drainSamples();
+  pauseToggle.textContent = paused ? "Resume" : "Pause";
   setStatus(paused ? "已暂停（Esc 继续）" : "运行中");
+}
+
+function togglePause(): void {
+  setPaused(!paused);
+}
+
+function cycleSpeed(): void {
+  speed = speed === 1 ? 2 : speed === 2 ? 4 : 1;
+  speedToggle.textContent = `${speed}×`;
+  accumulator = 0;
+  setStatus(speed === 1 ? "正常速度" : `快进 ${speed}×（声音暂停）`);
+}
+
+function cycleScale(): void {
+  const next = screen.currentScale >= 3 ? 1 : screen.currentScale + 1;
+  screen.setScale(next);
+  scaleToggle.textContent = `${next}×`;
+  setStatus(`画布缩放 ${next}×（整数倍）`);
+}
+
+function toggleScanlines(): void {
+  const off = scanlinesEl.classList.toggle("off");
+  scanlineToggle.textContent = off ? "No Scan" : "Scanlines";
+  setStatus(off ? "扫描线已关闭" : "扫描线已开启");
+}
+
+function toggleFullscreen(): void {
+  if (document.fullscreenElement) {
+    void document.exitFullscreen();
+    return;
+  }
+  void document.querySelector(".monitor")?.requestFullscreen?.().catch((error: Error) => {
+    setStatus(`全屏失败：${error.message}`);
+  });
+}
+
+function resetMachine(): void {
+  if (!c64) return;
+  c64.ejectDisk();
+  c64.reset();
+  pendingImage = null;
+  awaitingReady = false;
+  setPaused(false);
+  speed = 1;
+  speedToggle.textContent = "1×";
+  setStatus("已复位到 BASIC");
 }
 
 async function enableAudio(): Promise<void> {
@@ -163,11 +221,12 @@ function loop(now: number): void {
   accumulator += delta;
 
   if (c64 && !paused) {
-    let budget = 4;
+    let budget = 4 * speed;
     while (accumulator >= FRAME_MS && budget > 0) {
       screen.render(c64.runFrame());
+      perfFrames++;
       const samples = c64.sid.drainSamples();
-      if (audioStarted) audio.push(samples);
+      if (audioStarted && speed === 1) audio.push(samples);
       accumulator -= FRAME_MS;
       budget -= 1;
     }
@@ -178,7 +237,15 @@ function loop(now: number): void {
       pendingImage = null;
       if (image) applyImage(image);
     }
-    if (accumulator > FRAME_MS * 4) accumulator = 0;
+    if (accumulator > FRAME_MS * 4 * speed) accumulator = 0;
+  }
+
+  if (perfSince === 0) perfSince = now;
+  if (now - perfSince >= 500) {
+    const fps = (perfFrames * 1000) / (now - perfSince);
+    perfEl.textContent = `${fps.toFixed(1)} FPS · ${speed}×${paused ? " · 暂停" : ""}`;
+    perfFrames = 0;
+    perfSince = now;
   }
 
   requestAnimationFrame(loop);
@@ -219,6 +286,29 @@ window.addEventListener("drop", (event) => {
 romInput.addEventListener("change", () => {
   void handleFiles(Array.from(romInput.files ?? []));
   romInput.value = "";
+});
+
+pauseToggle.addEventListener("click", togglePause);
+resetButton.addEventListener("click", resetMachine);
+speedToggle.addEventListener("click", cycleSpeed);
+scaleToggle.addEventListener("click", cycleScale);
+scanlineToggle.addEventListener("click", toggleScanlines);
+fullscreenToggle.addEventListener("click", toggleFullscreen);
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "F2") {
+    event.preventDefault();
+    cycleSpeed();
+  } else if (event.key === "F3") {
+    event.preventDefault();
+    cycleScale();
+  } else if (event.key === "F4") {
+    event.preventDefault();
+    toggleScanlines();
+  } else if (event.key === "F11") {
+    event.preventDefault();
+    toggleFullscreen();
+  }
 });
 
 soundToggle.addEventListener("click", () => {

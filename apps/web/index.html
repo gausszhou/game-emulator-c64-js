@@ -24,6 +24,7 @@
               <canvas id="screen" width="768" height="544" aria-label="Commodore 64 屏幕"></canvas>
               <span class="scanlines" aria-hidden="true"></span>
               <span class="glare" aria-hidden="true"></span>
+              <div id="perf" class="perf" aria-live="off">-- FPS</div>
             </div>
           </div>
 
@@ -43,8 +44,14 @@
             </label>
             <button id="vk-toggle" class="case-button" type="button">Keyboard</button>
             <button id="sound-toggle" class="case-button" type="button">Sound</button>
+            <button id="pause-toggle" class="case-button" type="button">Pause</button>
+            <button id="reset-button" class="case-button" type="button">Reset</button>
+            <button id="speed-toggle" class="case-button" type="button">1×</button>
+            <button id="scale-toggle" class="case-button" type="button">2×</button>
+            <button id="scanline-toggle" class="case-button" type="button">Scanlines</button>
+            <button id="fullscreen-toggle" class="case-button" type="button">Full</button>
           </div>
-          <span class="hint">Esc 暂停 · 首次按键开启声音 · 拖入 ROM / PRG / D64</span>
+          <span class="hint">Esc 暂停 · F2 快进 · F3 缩放 · F4 扫描线 · F11 全屏 · 拖入 ROM / PRG / D64</span>
         </div>
       </div>
 

@@ -286,13 +286,14 @@ make -C .tmp/c64rom                 # 需要 cc65 工具链
 
 ### 帧循环
 
-`FRAME_MS = 1000 / PAL.frameHz ≈ 19.95ms`。每帧把 rAF 的 delta 累加到 `accumulator`，够一帧就 `runFrame()`，单次最多补 4 帧；delta 上限 250ms，避免切后台回来一次跑几百帧。暂停时清空累加器并丢弃 SID 采样。
+`FRAME_MS = 1000 / PAL.frameHz ≈ 19.95ms`。每帧把 rAF 的 delta 累加到 `accumulator`，够一帧就 `runFrame()`；正常速度最多补 4 帧，快进时按 2×/4× 提高补帧上限；delta 上限 250ms，避免切后台回来一次跑几百帧。暂停时清空累加器并丢弃 SID 采样，快进时跳过音频推送。
 
 ### 渲染
 
 - `Screen` 先用 384×272 的 `ImageData` 承接帧缓冲，再以 `imageSmoothingEnabled = false` 放大 2× 到 768×544 的 Canvas。
 - CSS 只负责缩放与外观，像素保持锐利。
 - 页面外壳是 C64 显示器：扫描线、玻璃反光、暗角都只是叠加层，不影响帧缓冲。
+- 机壳按钮提供暂停/继续、复位、1×/2×/4× 快进、整数倍缩放、扫描线开关与全屏；右上角显示实时 FPS。F2/F3/F4/F11 为对应快捷键。
 
 ### 输入
 
@@ -421,7 +422,7 @@ GitHub Actions：
 | M0–M4 | 骨架、启动、键盘、图形、SID | ✅ |
 | M5 | `.prg` / `.d64` 装载，KERNAL `LOAD` 陷阱 | ✅ |
 | M6 | 真 1541（IEC 位时序、GCR） | 🚧 |
-| M7 | 暂停/重置/快进/存档、性能面板、全屏 | ⬜ |
+| M7 | 暂停/重置/快进/存档、性能面板、全屏 | 🚧 |
 
 细节与验收标准见 [ROADMAP.md](./ROADMAP.md)。
 

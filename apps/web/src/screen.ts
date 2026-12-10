@@ -3,6 +3,7 @@ import { SCREEN } from "@gausszhou/core";
 /** 把 384×272 的 RGBA 帧缓冲放大到画布上。 */
 export class Screen {
   private readonly canvas: HTMLCanvasElement;
+  private scale: number;
   private readonly ctx: CanvasRenderingContext2D;
   private readonly offscreen: HTMLCanvasElement;
   private readonly offscreenCtx: CanvasRenderingContext2D;
@@ -10,6 +11,7 @@ export class Screen {
 
   constructor(canvas: HTMLCanvasElement, scale = 2) {
     this.canvas = canvas;
+    this.scale = scale;
     this.canvas.width = SCREEN.width * scale;
     this.canvas.height = SCREEN.height * scale;
 
@@ -26,6 +28,17 @@ export class Screen {
     this.offscreenCtx = offscreenCtx;
 
     this.imageData = new ImageData(SCREEN.width, SCREEN.height);
+  }
+
+  setScale(scale: number): void {
+    this.scale = Math.max(1, Math.min(4, scale));
+    this.canvas.width = SCREEN.width * this.scale;
+    this.canvas.height = SCREEN.height * this.scale;
+    this.ctx.imageSmoothingEnabled = false;
+  }
+
+  get currentScale(): number {
+    return this.scale;
   }
 
   render(frame: Uint8ClampedArray): void {
