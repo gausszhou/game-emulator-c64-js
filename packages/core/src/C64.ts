@@ -50,6 +50,7 @@ export class C64 {
   private loadTrapHits = 0;
   private trapMode: "trap" | "true" = "trap";
   private pendingKeyboard = "";
+  private eoiStatusFrames = 0;
 
   constructor(roms: RomSet) {
     validateRomSet(roms);
@@ -77,7 +78,8 @@ export class C64 {
 
     this.driveIec = new DriveIec(this.iec, this.drive.via1, () => {
       // 兼容层：KERNAL 的串行超时在部分时序下不会置 EOI，这里在末字节前补状态位。
-      this.bus.ram[0x90] = (this.bus.ram[0x90] ?? 0) | 0x40;
+      this.bus.ram[0x90] = 0x40;
+      this.eoiStatusFrames = 30;
     }, () => this.firstFileBytes());
     this.cia2.onPortAWrite = () => this.driveIec.update();
 
@@ -99,6 +101,10 @@ export class C64 {
 
   /** 推进一帧，返回 RGBA 帧缓冲（384×272）。 */
   runFrame(): FrameBuffer {
+    if (this.eoiStatusFrames > 0) {
+      this.bus.ram[0x90] = (this.bus.ram[0x90] ?? 0) & 0x7f;
+      this.eoiStatusFrames--;
+    }
     this.pumpKeyboard();
     for (let line = 0; line < PAL.linesPerFrame; line++) {
       this.vic.beginLine(line);

@@ -243,7 +243,7 @@ const samples = c64.sid.drainSamples();
 - 官方 KERNAL 已把 TALK 字节写入 `$0801` 并完成 `LOAD` 收尾（`LOAD"*",8` secondary 0）。
 - 真实驱动器模式：D64 目录首个 PRG 通过 `IecTalkSender` 发送；`LOAD"*",8,1` 可按文件头地址装载。
 - Web 可切换 `Drive: Trap / True`；True 模式拖入 D64 会自动挂载并发送 `LOAD"*",8,1`，按文件头地址装载。
-- EOI 采用兼容层：末字节前往 `$90` 注入 bit6；严格的 DATA 低/CLK 高声控时序仍未实现。
+- EOI 采用兼容层：末字节前把 `$90` 设为 `$40`（只保留 EOI，清掉设备不存在/超时位）；严格声控时序仍未实现。
 - TALK 启动改为 ATN 释放后的第一次 CIA2 写入，避免在 C64 进入接收例程前抢跑。
 - GCR：4→5 编码表、位流打包/解包；256 字节扇区编码为 320 字节。
 - 机械层：VIA2 PB0-1 步进相位、PB2 电机、PB3 LED、PB4 写保护；300 RPM 旋转累计。

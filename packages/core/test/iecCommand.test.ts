@@ -122,7 +122,7 @@ describe("真实 KERNAL TALK 数据通道", () => {
       expect(Array.from(c64.bus.ram.subarray(0x0801, 0x0805))).toEqual([0x0b, 0x08, 0x0a, 0x00]);
       // 已从串行位循环返回 KERNAL 空闲路径，且 EOI 状态位已置位。
       expect(c64.cpu.pc < 0xee00 || c64.cpu.pc > 0xeeff).toBe(true);
-      expect(c64.bus.read(0x90) & 0x40).toBe(0x40);
+      expect(c64.bus.read(0x90)).toBe(0x40);
     },
   );
 });
