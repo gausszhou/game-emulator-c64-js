@@ -162,6 +162,7 @@ src/
   drive/Drive1541.ts     1541：6510 + 2KB RAM + 2×6522 + DOS ROM
   drive/IecBus.ts        IEC ATN/CLK/DATA 开集电极总线
   drive/gcr.ts           4→5 GCR 编解码
+  drive/track.ts         扇区 358 字节块与整轨 GCR 流
   drive/DriveMechanics.ts 300 RPM 旋转、磁头步进、写保护
   device/Keyboard.ts     键盘矩阵
   device/keyboardLayout.ts 键位与字符映射

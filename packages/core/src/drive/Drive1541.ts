@@ -1,6 +1,8 @@
 import { CPU6510, type CpuBus } from "../cpu/CPU6510";
 import { VIA6522 } from "../via/VIA6522";
+import { D64Image } from "../load/d64";
 import { DriveMechanics } from "./DriveMechanics";
+import { encodeTrack } from "./track";
 
 export const DRIVE_ROM_SIZE = 0x4000;
 export const DRIVE_RAM_SIZE = 0x0800;
@@ -23,6 +25,8 @@ export class Drive1541 {
   readonly via1 = new VIA6522();
   readonly via2 = new VIA6522();
   readonly mechanics = new DriveMechanics();
+  private diskImage: D64Image | null = null;
+  private tracks: Uint8Array[] = [];
 
   private readonly rom = new Uint8Array(DRIVE_ROM_SIZE);
   private romLoaded = false;
@@ -47,6 +51,10 @@ export class Drive1541 {
     return this.romLoaded;
   }
 
+  get mountedDisk(): D64Image | null {
+    return this.diskImage;
+  }
+
   reset(): void {
     this.cycles = 0;
     this.ram.fill(0);
@@ -64,6 +72,27 @@ export class Drive1541 {
     this.rom.set(rom);
     this.romLoaded = true;
     this.reset();
+  }
+
+  /** 挂载 D64 并预生成整轨 GCR 流（索引 0 对应 1 轨）。 */
+  mountDisk(bytes: Uint8Array): D64Image {
+    const disk = new D64Image(bytes);
+    this.diskImage = disk;
+    this.tracks = [];
+    for (let track = 1; track <= disk.tracks; track++) {
+      this.tracks.push(encodeTrack(disk, track));
+    }
+    return disk;
+  }
+
+  ejectDisk(): void {
+    this.diskImage = null;
+    this.tracks = [];
+  }
+
+  /** 取某轨 GCR 流；track 从 1 开始。 */
+  trackStream(track: number): Uint8Array | null {
+    return this.tracks[track - 1] ?? null;
   }
 
   ejectRom(): void {

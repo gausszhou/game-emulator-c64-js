@@ -65,6 +65,12 @@ export class D64Image {
     return petsciiToAscii(sector.subarray(0x90, 0xa0));
   }
 
+  /** 磁盘 ID（18/0 的 0xA2/0xA3）；用于 GCR 扇区头。 */
+  diskId(): { id1: number; id2: number } {
+    const sector = this.readSector(DIRECTORY_TRACK, 0);
+    return { id1: sector[0xa2]!, id2: sector[0xa3]! };
+  }
+
   listDirectory(): D64Entry[] {
     const entries: D64Entry[] = [];
     let track = DIRECTORY_TRACK;

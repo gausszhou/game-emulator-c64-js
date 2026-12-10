@@ -52,4 +52,15 @@ export class DriveMechanics {
   readPortB(): number {
     return this.writeProtected ? 0x10 : 0;
   }
+
+  /** 按当前旋转角度从 GCR 轨流读一个字节（MSB 在前）。 */
+  readByte(track: Uint8Array): number {
+    if (track.length === 0) return 0;
+    const totalBits = track.length * 8;
+    const bitIndex = Math.floor(this.rotation * totalBits) % totalBits;
+    const byteIndex = bitIndex >> 3;
+    const bitOffset = bitIndex & 7;
+    const word = (track[byteIndex]! << 8) | (track[(byteIndex + 1) % track.length]!);
+    return (word >>> (8 - bitOffset)) & 0xff;
+  }
 }
