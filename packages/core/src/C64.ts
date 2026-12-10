@@ -1,5 +1,5 @@
 import { Bus } from "./bus/Bus";
-import { CIA6526 } from "./cia/CIA6526";
+import { CIA6526, type CIASnapshot } from "./cia/CIA6526";
 import { CPU6510 } from "./cpu/CPU6510";
 import { Keyboard } from "./device/Keyboard";
 import { Drive1541 } from "./drive/Drive1541";
@@ -9,9 +9,21 @@ import { Cartridge, parseCrt } from "./cart/Cartridge";
 import { D64Image, petsciiToAscii, type D64Entry } from "./load/d64";
 import { parsePrg, type PrgImage } from "./load/prg";
 import { validateRomSet } from "./rom/ROM";
-import { SID } from "./sid/SID";
+import { SID, type SidSnapshot } from "./sid/SID";
 import { PAL, type FrameBuffer, type RomSet } from "./types";
-import { VICII } from "./vic/VICII";
+import { VICII, type VICSnapshot } from "./vic/VICII";
+
+export interface C64Snapshot {
+  version: 1;
+  ram: Uint8Array;
+  port: { direction: number; data: number };
+  cpu: { a: number; x: number; y: number; sp: number; pc: number; status: number };
+  cia1: CIASnapshot;
+  cia2: CIASnapshot;
+  vic: VICSnapshot;
+  sid: SidSnapshot;
+  frameCount: number;
+}
 
 /**
  * 顶层编排：一条 PAL 扫描线里先跑满 63 个 CPU 周期，再让 VIC-II、
@@ -116,6 +128,47 @@ export class C64 {
   /** 已响应的中断次数，用于诊断。 */
   get interrupts(): number {
     return this.irqCount;
+  }
+
+  /** 保存 RAM、CPU、CIA、VIC、SID 与端口状态；不含驱动器/键盘。 */
+  snapshot(): C64Snapshot {
+    return {
+      version: 1,
+      ram: this.bus.ram.slice(),
+      port: this.bus.snapshotPort(),
+      cpu: {
+        a: this.cpu.a,
+        x: this.cpu.x,
+        y: this.cpu.y,
+        sp: this.cpu.sp,
+        pc: this.cpu.pc,
+        status: this.cpu.status,
+      },
+      cia1: this.cia1.snapshot(),
+      cia2: this.cia2.snapshot(),
+      vic: this.vic.snapshot(),
+      sid: this.sid.snapshot(),
+      frameCount: this.frameCount,
+    };
+  }
+
+  restore(state: C64Snapshot): void {
+    if (state.version !== 1) throw new Error(`不支持的存档版本：${state.version}`);
+    this.bus.ram.set(state.ram);
+    this.bus.restorePort(state.port);
+    this.cpu.a = state.cpu.a;
+    this.cpu.x = state.cpu.x;
+    this.cpu.y = state.cpu.y;
+    this.cpu.sp = state.cpu.sp;
+    this.cpu.pc = state.cpu.pc;
+    this.cpu.status = state.cpu.status;
+    this.cia1.restore(state.cia1);
+    this.cia2.restore(state.cia2);
+    this.vic.restore(state.vic);
+    this.sid.restore(state.sid);
+    this.drive.reset();
+    this.driveIec.reset();
+    this.frameCount = state.frameCount;
   }
 
   /** 已拦截的 KERNAL LOAD 调用次数。 */

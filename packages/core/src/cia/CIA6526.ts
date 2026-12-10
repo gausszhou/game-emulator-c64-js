@@ -1,3 +1,19 @@
+export interface CIASnapshot {
+  registers: Uint8Array;
+  latchPortA: number;
+  latchPortB: number;
+  latchA: number;
+  latchB: number;
+  counterA: number;
+  counterB: number;
+  irqFlags: number;
+  irqMask: number;
+  runningA: boolean;
+  runningB: boolean;
+  oneShotA: boolean;
+  oneShotB: boolean;
+}
+
 /**
  * MOS 6526（CIA）。
  *
@@ -42,6 +58,40 @@ export class CIA6526 {
   /** 是否有已使能的中断。 */
   get irq(): boolean {
     return (this.irqFlags & this.irqMask & 0x1f) !== 0;
+  }
+
+  snapshot(): CIASnapshot {
+    return {
+      registers: this.registers.slice(),
+      latchPortA: this.latchPortA,
+      latchPortB: this.latchPortB,
+      latchA: this.latchA,
+      latchB: this.latchB,
+      counterA: this.counterA,
+      counterB: this.counterB,
+      irqFlags: this.irqFlags,
+      irqMask: this.irqMask,
+      runningA: this.runningA,
+      runningB: this.runningB,
+      oneShotA: this.oneShotA,
+      oneShotB: this.oneShotB,
+    };
+  }
+
+  restore(state: CIASnapshot): void {
+    this.registers.set(state.registers);
+    this.latchPortA = state.latchPortA;
+    this.latchPortB = state.latchPortB;
+    this.latchA = state.latchA;
+    this.latchB = state.latchB;
+    this.counterA = state.counterA;
+    this.counterB = state.counterB;
+    this.irqFlags = state.irqFlags;
+    this.irqMask = state.irqMask;
+    this.runningA = state.runningA;
+    this.runningB = state.runningB;
+    this.oneShotA = state.oneShotA;
+    this.oneShotB = state.oneShotB;
   }
 
   reset(): void {

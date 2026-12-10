@@ -159,6 +159,8 @@ const samples = c64.sid.drainSamples();
 | `c64.mountDisk(bytes)` | 挂载 D64，返回磁盘名与目录；之后 KERNAL `LOAD` 走陷阱 |
 | `c64.mountCartridge(bytes)` | 解析 CRT，映射 16K/8K 卡带；有 CBM80 签名时从 `$8000` 启动 |
 | `c64.ejectCartridge()` | 移除卡带映射 |
+| `c64.snapshot()` | 内存存档：RAM、CPU、CIA、VIC、SID、处理器端口与帧计数 |
+| `c64.restore(snapshot)` | 恢复存档；驱动器/键盘状态不包含 |
 | `c64.loadFirstFile()` | 装载磁盘目录中的第一个 PRG |
 | `c64.startProgram(program)` | BASIC 程序排队 `RUN`，机器码程序跳入口并保留返回 BASIC 的栈帧 |
 | `c64.queueKeyboard(text)` | 向 KERNAL 键盘缓冲注入文本（最多 10 字节） |
@@ -295,7 +297,8 @@ make -C .tmp/c64rom                 # 需要 cc65 工具链
 - `Screen` 先用 384×272 的 `ImageData` 承接帧缓冲，再以 `imageSmoothingEnabled = false` 放大 2× 到 768×544 的 Canvas。
 - CSS 只负责缩放与外观，像素保持锐利。
 - 页面外壳是 C64 显示器：扫描线、玻璃反光、暗角都只是叠加层，不影响帧缓冲。
-- 机壳按钮提供暂停/继续、复位、1×/2×/4× 快进、整数倍缩放、扫描线开关与全屏；右上角显示实时 FPS。F2/F3/F4/F11 为对应快捷键。
+- 机壳按钮提供暂停/继续、复位、1×/2×/4× 快进、内存存档/恢复、整数倍缩放、扫描线开关与全屏；右上角显示实时 FPS。F2/F3/F4/F11 为对应快捷键。
+- 存档是当前会话的内存快照，不写入磁盘；包含 RAM/CPU/CIA/VIC/SID/端口与帧计数，不含 1541 驱动器与键盘矩阵。
 
 ### 输入
 

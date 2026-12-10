@@ -20,6 +20,22 @@ const ENV_RELEASE = 4;
  *
  * 音频按固定采样率生成，每帧由宿主排空一次。
  */
+export interface SidSnapshot {
+  registers: Uint8Array;
+  accumulators: Float64Array;
+  noiseLfsr: Uint32Array;
+  envelopes: Uint8Array;
+  wrapped: Uint8Array;
+  envelopeStates: Uint8Array;
+  envelopeCounters: Float64Array;
+  cycles: number;
+  sampleRate: number;
+  sampleAccumulator: number;
+  filterLow: number;
+  filterBand: number;
+  lastOsc3: number;
+}
+
 export class SID {
   readonly registers = new Uint8Array(0x20);
 
@@ -62,6 +78,40 @@ export class SID {
 
   get elapsedCycles(): number {
     return this.cycles;
+  }
+
+  snapshot(): SidSnapshot {
+    return {
+      registers: this.registers.slice(),
+      accumulators: this.accumulators.slice(),
+      noiseLfsr: this.noiseLfsr.slice(),
+      envelopes: this.envelopes.slice(),
+      wrapped: this.wrapped.slice(),
+      envelopeStates: this.envelopeStates.slice(),
+      envelopeCounters: this.envelopeCounters.slice(),
+      cycles: this.cycles,
+      sampleRate: this.sampleRateValue,
+      sampleAccumulator: this.sampleAccumulator,
+      filterLow: this.filterLow,
+      filterBand: this.filterBand,
+      lastOsc3: this.lastOsc3,
+    };
+  }
+
+  restore(state: SidSnapshot): void {
+    this.registers.set(state.registers);
+    this.accumulators.set(state.accumulators);
+    this.noiseLfsr.set(state.noiseLfsr);
+    this.envelopes.set(state.envelopes);
+    this.wrapped.set(state.wrapped);
+    this.envelopeStates.set(state.envelopeStates);
+    this.envelopeCounters.set(state.envelopeCounters);
+    this.cycles = state.cycles;
+    this.setSampleRate(state.sampleRate);
+    this.sampleAccumulator = state.sampleAccumulator;
+    this.filterLow = state.filterLow;
+    this.filterBand = state.filterBand;
+    this.lastOsc3 = state.lastOsc3;
   }
 
   reset(): void {

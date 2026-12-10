@@ -1,5 +1,5 @@
 import "./style.css";
-import { C64, PAL, type RomSet } from "@gausszhou/core";
+import { C64, PAL, type C64Snapshot, type RomSet } from "@gausszhou/core";
 import { AudioOutput } from "./audio";
 import { Input } from "./input";
 import { loadDefaultRoms, parseDroppedFiles } from "./roms";
@@ -23,6 +23,8 @@ const vkPanel = requireElement<HTMLElement>("#virtual-keyboard");
 const soundToggle = requireElement<HTMLButtonElement>("#sound-toggle");
 const pauseToggle = requireElement<HTMLButtonElement>("#pause-toggle");
 const resetButton = requireElement<HTMLButtonElement>("#reset-button");
+const saveStateButton = requireElement<HTMLButtonElement>("#save-state");
+const restoreStateButton = requireElement<HTMLButtonElement>("#restore-state");
 const speedToggle = requireElement<HTMLButtonElement>("#speed-toggle");
 const scaleToggle = requireElement<HTMLButtonElement>("#scale-toggle");
 const scanlineToggle = requireElement<HTMLButtonElement>("#scanline-toggle");
@@ -39,6 +41,7 @@ let accumulator = 0;
 let speed = 1;
 let perfFrames = 0;
 let perfSince = 0;
+let savedState: C64Snapshot | null = null;
 
 type ImageKind = "prg" | "d64" | "crt";
 
@@ -118,6 +121,23 @@ function toggleFullscreen(): void {
   });
 }
 
+function saveState(): void {
+  if (!c64) return;
+  savedState = c64.snapshot();
+  setStatus("存档已保存到内存（当前会话）");
+}
+
+function restoreState(): void {
+  if (!c64) return;
+  if (!savedState) {
+    setStatus("还没有可恢复的存档");
+    return;
+  }
+  c64.restore(savedState);
+  setPaused(false);
+  setStatus("已恢复存档（驱动器与键盘状态不包含在存档内）");
+}
+
 function resetMachine(): void {
   if (!c64) return;
   c64.ejectDisk();
@@ -162,6 +182,7 @@ function boot(roms: RomSet, note: string): void {
   accumulator = 0;
   pendingImage = null;
   awaitingReady = false;
+  savedState = null;
   setStatus(note);
 }
 
@@ -304,6 +325,8 @@ romInput.addEventListener("change", () => {
 
 pauseToggle.addEventListener("click", togglePause);
 resetButton.addEventListener("click", resetMachine);
+saveStateButton.addEventListener("click", saveState);
+restoreStateButton.addEventListener("click", restoreState);
 speedToggle.addEventListener("click", cycleSpeed);
 scaleToggle.addEventListener("click", cycleScale);
 scanlineToggle.addEventListener("click", toggleScanlines);

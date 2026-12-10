@@ -31,6 +31,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 - TALK 每字节增加 DATA 握手，发送器在 ATN 释放后的第一次 CIA2 写入启动。
 - Web 宿主补齐 M7 控件：暂停/复位、1×/2×/4× 快进、FPS 面板、整数倍缩放、扫描线开关与全屏（F2/F3/F4/F11）。
 - 新增 `.crt` 支持：C64 CARTRIDGE/CHIP 解析、16K/8K 低/8K 高映射、CBM80 自动启动；Web 可拖入 CRT。
+- 新增内存存档/恢复：RAM、CPU、CIA、VIC、SID、处理器端口与帧计数；Web 提供 Save/Restore。
 - 未装载 DOS ROM 时驱动器只累计周期；IEC、GCR 与磁头旋转留待后续。
 
 **Web 宿主（`@gausszhou/c64-web`）**
@@ -44,7 +45,7 @@ M5 装载：`.prg` / `.d64` 拖入即可运行，KERNAL `LOAD` 由陷阱接管�
 
 **测试**
 
-- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 97 个测试。
+- 新增 PRG 解析、D64 目录/文件链、机器码 PRG、BASIC PRG `RUN`、KERNAL `LOAD` 陷阱与 `LOAD"$"` 目录测试；总计 100 个测试。
 
 ### 已知限制
 

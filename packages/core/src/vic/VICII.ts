@@ -17,6 +17,16 @@ const CONTENT_FIRST_LINE = 51;
  * 不追求逐周期一致：坏行（badline）只影响画面取样时机，不抢 CPU 周期；
  * 边框 trick / 精灵 DMA 争用属于已知近似。
  */
+export interface VICSnapshot {
+  registers: Uint8Array;
+  colorRam: Uint8Array;
+  rasterLine: number;
+  irqFlags: number;
+  irqMask: number;
+  spriteSpriteCollisions: number;
+  spriteDataCollisions: number;
+}
+
 export class VICII {
   /** $D000-$D03F，共 64 个寄存器。 */
   readonly registers = new Uint8Array(0x40);
@@ -61,6 +71,28 @@ export class VICII {
   /** 只读调试入口：当前帧缓冲。 */
   get frame(): FrameBuffer {
     return this.frameBuffer;
+  }
+
+  snapshot(): VICSnapshot {
+    return {
+      registers: this.registers.slice(),
+      colorRam: this.colorRam.slice(),
+      rasterLine: this.rasterLine,
+      irqFlags: this.irqFlags,
+      irqMask: this.irqMask,
+      spriteSpriteCollisions: this.spriteSpriteCollisions,
+      spriteDataCollisions: this.spriteDataCollisions,
+    };
+  }
+
+  restore(state: VICSnapshot): void {
+    this.registers.set(state.registers);
+    this.colorRam.set(state.colorRam);
+    this.rasterLine = state.rasterLine;
+    this.irqFlags = state.irqFlags;
+    this.irqMask = state.irqMask;
+    this.spriteSpriteCollisions = state.spriteSpriteCollisions;
+    this.spriteDataCollisions = state.spriteDataCollisions;
   }
 
   reset(): void {

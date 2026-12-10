@@ -37,6 +37,15 @@ export class Bus {
     this.devices = devices;
   }
 
+  snapshotPort(): { direction: number; data: number } {
+    return { direction: this.portDirection, data: this.portData };
+  }
+
+  restorePort(state: { direction: number; data: number }): void {
+    this.portDirection = state.direction & 0x3f;
+    this.portData = state.data & 0x3f;
+  }
+
   /** 处理器端口的有效输出（未设为输出的位读作 1）。 */
   get processorPort(): number {
     return (this.portData & this.portDirection) | (~this.portDirection & 0xff);
