@@ -13,6 +13,8 @@ export class CIA6526 {
   portBInput: (() => number) | null = null;
   /** 端口 A 的外部输入（摇杆），未注入时读到 $FF。 */
   portAInput: (() => number) | null = null;
+  /** 端口 A 锁存器或 DDR 写入后的通知，用于 IEC 协议引擎。 */
+  onPortAWrite: (() => void) | null = null;
 
   private latchPortA = 0;
   private latchPortB = 0;
@@ -94,6 +96,7 @@ export class CIA6526 {
     switch (reg) {
       case 0x00:
         this.latchPortA = byte;
+        this.onPortAWrite?.();
         break;
       case 0x01:
         this.latchPortB = byte;

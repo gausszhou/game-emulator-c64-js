@@ -7,6 +7,7 @@ export type { Instruction, Mode, Mnemonic } from "./cpu/opcodes";
 export { CIA6526 } from "./cia/CIA6526";
 export { DRIVE_RAM_SIZE, DRIVE_ROM_SIZE, Drive1541 } from "./drive/Drive1541";
 export { IecBus } from "./drive/IecBus";
+export { IecByteReceiver } from "./drive/IecProtocol";
 export { DRIVE_CYCLES_PER_REVOLUTION, DRIVE_RPM, DRIVE_TRACKS, DriveMechanics } from "./drive/DriveMechanics";
 export { GCR_DECODE, GCR_ENCODE, decodeBytes, decodeNibbles, encodeBytes, encodeNibbles } from "./drive/gcr";
 export { SECTOR_BLOCK_BYTES, encodeSector, encodeTrack } from "./drive/track";

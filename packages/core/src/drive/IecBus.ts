@@ -18,7 +18,8 @@ const DRIVE_ATNA = 0x10;
 /**
  * C64 与 1541 之间的 IEC 串行总线（ATN / CLK / DATA）。
  *
- * 五根线是开集电极：任一端把对应输出位拉低，整条线就是低；全部释放才为高。
+ * 五根线是开集电极，并经过 7406 反相：端口位为 1 时拉低，为 0 时释放；
+ * 任一端的输出位为 1，整条线就是低，全部释放才为高。
  * C64 侧用 CIA2 端口 A（PA3/4/5 输出，PA6/7 输入），驱动器侧用 VIA1 端口 B
  * （PB0/2/7 输入，PB1/3 输出，PB4 为 ATNA 自动应答）。
  *
@@ -39,30 +40,31 @@ export class IecBus {
     const driveDdr = this.via1.registers[2]!;
     const driveOut = this.via1.registers[0]!;
 
-    const c64AtnLow = (c64Ddr & C64_ATN) !== 0 && (c64Out & C64_ATN) === 0;
-    const c64ClkLow = (c64Ddr & C64_CLK) !== 0 && (c64Out & C64_CLK) === 0;
-    const c64DataLow = (c64Ddr & C64_DATA) !== 0 && (c64Out & C64_DATA) === 0;
-    const driveDataLow = (driveDdr & DRIVE_DATA) !== 0 && (driveOut & DRIVE_DATA) === 0;
-    const driveClkLow = (driveDdr & DRIVE_CLK) !== 0 && (driveOut & DRIVE_CLK) === 0;
+    // 串行线经 7406 反相：端口位为 1 时开集电极拉低，为 0 时释放。
+    const c64AtnLow = (c64Ddr & C64_ATN) !== 0 && (c64Out & C64_ATN) !== 0;
+    const c64ClkLow = (c64Ddr & C64_CLK) !== 0 && (c64Out & C64_CLK) !== 0;
+    const c64DataLow = (c64Ddr & C64_DATA) !== 0 && (c64Out & C64_DATA) !== 0;
+    const driveDataLow = (driveDdr & DRIVE_DATA) !== 0 && (driveOut & DRIVE_DATA) !== 0;
+    const driveClkLow = (driveDdr & DRIVE_CLK) !== 0 && (driveOut & DRIVE_CLK) !== 0;
 
     const atnLow = c64AtnLow;
     // ATNA：ATN 为低时，驱动器把 DATA 拉低，用于存在检测/自动应答。
-    const atna = atnLow && (driveOut & DRIVE_ATNA) !== 0;
+    const atna = atnLow && (driveDdr & DRIVE_ATNA) !== 0 && (driveOut & DRIVE_ATNA) !== 0;
     const dataLow = c64DataLow || driveDataLow || atna;
     const clkLow = c64ClkLow || driveClkLow;
 
     return { atn: !atnLow, clk: !clkLow, data: !dataLow };
   }
 
-  /** CIA2 端口 A 的输入位：PA6 = CLK，PA7 = DATA；其余位保持高。 */
+  /** CIA2 端口 A 的输入位：PA6 = CLK，PA7 = DATA；线低时输入位为 1。 */
   readC64PortA(): number {
     const { clk, data } = this.lines;
-    return 0x3f | (clk ? 0x40 : 0) | (data ? 0x80 : 0);
+    return 0x3f | (clk ? 0 : 0x40) | (data ? 0 : 0x80);
   }
 
-  /** 驱动器 VIA1 端口 B 的输入位：PB0 = DATA，PB2 = CLK，PB7 = ATN。 */
+  /** 驱动器 VIA1 端口 B 的输入位：PB0 = DATA，PB2 = CLK，PB7 = ATN；线低时为 1。 */
   readDrivePortB(): number {
     const { atn, clk, data } = this.lines;
-    return (data ? 0x01 : 0) | (clk ? 0x04 : 0) | (atn ? 0x80 : 0) | 0x60;
+    return (data ? 0 : 0x01) | (clk ? 0 : 0x04) | (atn ? 0 : 0x80) | 0x60;
   }
 }

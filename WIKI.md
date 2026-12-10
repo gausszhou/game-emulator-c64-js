@@ -224,7 +224,8 @@ const samples = c64.sid.drainSamples();
 - `VIA6522` 目前是驱动器/扩展用的骨架。
 - `Drive1541` 已有独立 6510、2KB RAM、两个 6522（端口与 T1/T2 定时器）与 16KB DOS ROM 装载；未装载 ROM 时只累计周期。
 - 地址译码：`$0000-$07FF` RAM、`$1800-$180F` VIA1、`$1C00-$1C0F` VIA2、`$C000-$FFFF` DOS ROM。
-- 已接入 IEC 电气层：C64 CIA2（PA3/4/5 输出，PA6/7 输入）与驱动器 VIA1（PB0/2/7 输入，PB1/3/4 输出）通过开集电极 ATN/CLK/DATA 相连，含 ATNA 自动应答。
+- 已接入 IEC 电气层：C64 CIA2（PA3/4/5 输出，PA6/7 输入）与驱动器 VIA1（PB0/2/7 输入，PB1/3/4 输出）通过开集电极 ATN/CLK/DATA 相连，含 ATNA 自动应答；串行线经 7406 反相，端口位 1 表示拉低。
+- IEC 字节接收：ATN 低时按 CLK 上升沿采样 DATA，LSB 优先，8 位后在 DATA 上回 ACK。
 - GCR：4→5 编码表、位流打包/解包；256 字节扇区编码为 320 字节。
 - 机械层：VIA2 PB0-1 步进相位、PB2 电机、PB3 LED、PB4 写保护；300 RPM 旋转累计。
 - 扇区布局：5×FF sync + 10 字节头 + 9×55 gap + 5×FF sync + 325 数据 + 4×55；整轨约 358×扇区数字节。
