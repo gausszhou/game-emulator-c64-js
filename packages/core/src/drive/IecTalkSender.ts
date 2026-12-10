@@ -9,6 +9,7 @@ export class IecTalkSender {
   private readonly setDataLow: (low: boolean) => void;
   private readonly setClkLow: (low: boolean) => void;
   private readonly dataHigh: () => boolean;
+  private readonly onEoi: () => void;
 
   private data: Uint8Array = new Uint8Array(0);
   private index = 0;
@@ -30,10 +31,12 @@ export class IecTalkSender {
     setDataLow: (low: boolean) => void,
     setClkLow: (low: boolean) => void,
     dataHigh: () => boolean = () => true,
+    onEoi: () => void = () => {},
   ) {
     this.setDataLow = setDataLow;
     this.setClkLow = setClkLow;
     this.dataHigh = dataHigh;
+    this.onEoi = onEoi;
   }
 
   get busy(): boolean {
@@ -81,10 +84,11 @@ export class IecTalkSender {
         // 末字节前先保持 DATA 低、CLK 高约 1ms，让 KERNAL 的超时路径置 EOI。
         if (!this.eoiSent && this.index === this.data.length - 1) {
           this.eoiSent = true;
+          this.onEoi();
           this.setDataLow(true);
           this.setClkLow(false);
           this.state = "eoiPause";
-          this.timer = 2000;
+          this.timer = 500;
           break;
         }
         // 拉低 CLK 表示开始新字节；C64 正在等待这个下降沿。

@@ -73,7 +73,10 @@ export class C64 {
     this.cia2.portAInput = () => this.iec.readC64PortA();
     this.drive.via1.portBInput = () => this.iec.readDrivePortB();
 
-    this.driveIec = new DriveIec(this.iec, this.drive.via1);
+    this.driveIec = new DriveIec(this.iec, this.drive.via1, () => {
+      // 兼容层：KERNAL 的串行超时在部分时序下不会置 EOI，这里在末字节前补状态位。
+      this.bus.ram[0x90] = (this.bus.ram[0x90] ?? 0) | 0x40;
+    });
     this.cia2.onPortAWrite = () => this.driveIec.update();
 
     this.reset();

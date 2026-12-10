@@ -24,7 +24,7 @@ export class DriveIec {
   private talkPending = false;
   private talkArmed = false;
 
-  constructor(bus: IecBus, via1: VIA6522) {
+  constructor(bus: IecBus, via1: VIA6522, onEoi: () => void = () => {}) {
     this.bus = bus;
     this.via1 = via1;
     this.receiver = new IecByteReceiver(
@@ -35,6 +35,7 @@ export class DriveIec {
       (low) => this.setDataLow(low),
       (low) => this.setClockLow(low),
       () => this.bus.lines.data,
+      onEoi,
     );
   }
 
